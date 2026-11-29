@@ -3,6 +3,7 @@
 import streamlit as st
 
 from app.public_samples import load_catalog, load_sample
+from dashboard.vehicle_3d_workspace import render_public_vehicle
 
 
 def render_public_workspace() -> None:
@@ -21,6 +22,7 @@ def render_public_workspace() -> None:
     sample = artifact.sample
     st.info(sample.label)
     st.caption(f"Sample: {sample.sample_id} | Version: {sample.version}")
+    render_public_vehicle(identifier)
     migration, twin, investigation, provenance = st.tabs(
         ["Migration summary", "Digital twin comparison", "Investigation evidence", "Provenance"]
     )

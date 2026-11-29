@@ -1,0 +1,272 @@
+# AutoPLM Twin: project learning guide
+
+Learning baseline: source `c191032`, inspected 2026-11-29. This is the entry point for learning the actual
+project. Phase 0 and the learning baseline are preserved in the log. **Phase 1 of the 3D mission was
+approved, implemented and locally browser-verified on 2026-11-29**; hosted acceptance remains unverified.
+
+## How to use this documentation system
+
+Read one section, follow the named source files, and then explain it in your own words before reading the
+answer again. Use small copied synthetic examples, not production data. You do not need to memorize the
+entire repository. Learn a request's journey and the reason for each boundary first.
+
+| Document | When to read it |
+|---|---|
+| [Architecture deep dive](ARCHITECTURE_DEEP_DIVE.md) | Follow a component, interface, failure or data flow into source/tests. |
+| [Development log](DEVELOPMENT_LOG.md) | Understand what actually changed in a phase and what was really tested. |
+| [Technical decisions](TECHNICAL_DECISIONS.md) | Explain why a design fits this project and where it has costs. |
+| [Interview preparation](INTERVIEW_PREPARATION.md) | Practice explanations, debugging, exercises and phase learning summaries. |
+
+Status vocabulary throughout these files:
+
+- **Implemented:** present in the inspected source; this alone does not prove runtime success.
+- **Mock-tested:** tests substitute services, credentials, providers, HTTP or MongoDB with controlled doubles.
+- **Locally verified:** the named local command/result was actually executed at the recorded checkpoint.
+- **Historical verification:** a real earlier result, not a test rerun now.
+- **Planned:** proposed work; class/file names may not exist yet.
+- **Externally blocked/unverified:** needs provider/account/browser/hosting acceptance not established here.
+
+This is AI-assisted development. Codex has generated and modified code and documentation. These notes do
+not claim you independently wrote it, completed the exercises or already understand every module. In an
+interview, distinguish what you have personally studied, tested and changed from what the assistant produced.
+
+## 1. The business problem, before the technology
+
+**PLM** means Product Lifecycle Management: organizing product definitions and changes over their life.
+An automotive product definition can connect a vehicle variant to hardware, installed software, assemblies,
+BOMs and approved engineering changes. An ECU is an electronic control unit. A BOM is a bill of materials:
+which items an assembly contains, with quantities and revisions.
+
+**Migration** means translating records from one schema/system to another. Renaming a field is easy;
+preserving its meaning is harder. A source mass may be in grams, software versions are not decimal numbers,
+and a record ID may be referenced by several other records. Losing a relationship can make individually
+valid records describe an invalid vehicle configuration.
+
+AutoPLM Twin demonstrates that distinction using fictional A/B legacy schemas. It preserves the source,
+maps and stages records, independently checks the result, builds comparable configuration twins and requires
+explicit authorized publication. It has no Teamcenter, Windchill, real OEM, CAN hardware or CAD integration.
+
+Start with `app/data.py`, `app/models.py` and `tests/unit/test_synthetic_data.py`.
+
+## 2. Python objects, schemas and validation
+
+A Python dictionary stores named values. A **schema** says which values are required and what shapes they
+may have. Pydantic models validate dictionaries into typed objects; they do not prove the underlying
+engineering is sound. A software record can pass its schema while being incompatible with an ECU.
+
+`Dataset` holds a discriminated union of supported entity models. The `kind` field selects the model.
+`Finding` represents a failed or unknown engineering check. Learn dictionaries, lists, functions, classes,
+type hints and exceptions before tracing the larger workflows.
+
+Read `app/models.py`; compare its checks with `app/verification.py` rather than treating them as duplicates.
+
+## 3. What a digital twin means here
+
+A digital twin in this project is a structured **configuration representation** for a chosen vehicle variant:
+installed ECUs and software, platform, relevant changes/BOMs and supported mechanical structure. It is not
+an accurate physical vehicle model, live telemetry feed or safety certification.
+
+`build_twin(records, variant_id)` constructs that representation. A SHA-256 **fingerprint** summarizes the
+canonical serialized content. `compare_twins` examines content and reports precise paths, before/after
+values and added/removed ECU nodes. A hash mismatch is evidence of changed content, not its explanation.
+
+Read `app/twin.py` and `tests/unit/test_engineering.py`. Notice that selected ECU ordering is canonicalized;
+not every list in every entity is automatically reordered.
+
+## 4. How migration works in the backend
+
+The **backend** is the Python code that validates requests, coordinates domain operations and stores results.
+It is not just the web server. The service layer can also be used by a trusted local CLI.
+
+1. `Upload` accepts a supported source envelope. `MigrationService.migrate` computes an idempotent job
+   identity so replay can reuse the relevant persisted work rather than blindly creating duplicates.
+2. Original rows and provenance are retained in `source_records`.
+3. `mapping_graph` profiles records, proposes a plan and validates it. Unsupported mapping semantics can
+   require human review. Transformations are allowlisted data operations, never generated executable code.
+4. Validated canonical records enter `staging_records`, which are not approved publication.
+5. `normalize_source` independently creates expected records. The service reconciles them, runs engineering
+   verification and compares twins. Findings or differences prevent a passing migration.
+6. Promotion requires explicit authorization and fresh validation. It verifies copies and commits an approved
+   publication manifest; a cached verified status alone is insufficient.
+
+Read `app/mapping.py`, `app/agents.py`, `app/source_adapters.py`, then `app/service.py`.
+
+## 5. FastAPI: exposing functionality without losing control
+
+**HTTP** is the request/response protocol between the dashboard and API. A route pairs a method and URL
+with a Python function. FastAPI validates request models and uses **dependencies** to run authentication,
+authorization and execution controls before an operation.
+
+`app/api.py` creates the FastAPI application. Public sample/health routes are separate from engineering
+routes. Protected handlers delegate to services and obtain identity from the authenticated principal.
+HTTP 401 means authentication failed/missing; 403 means the identity lacks permission; 409 often indicates
+an integrity/state conflict; 429 means a shared budget or execution capacity is exhausted.
+
+Read a route, its dependencies and the service it calls. Reading only the route's final line misses security.
+
+## 6. MongoDB: persistence, not just a place to put JSON
+
+A **document** is a stored record; a **collection** groups documents. An **index** supports lookups or
+constraints such as unique `(job_id, id)`. An **upsert** updates a match or inserts when none exists, so it
+needs both update and insert permissions.
+
+MongoDB stores source/staging/jobs/twins, entity publications, reports/decisions/audits and shared security
+metadata. `Repository` supplies access patterns, indexes and integrity-aware readers. Service code also
+performs explicit writes through the repository's database handle; it is not a completely abstract storage API.
+
+A publication **manifest** records an approved count/digest on the job. Approved readers require that
+manifest and verify its content. Partially copied entity documents are not an approved baseline.
+
+Shared grants, quotas and locks are persistent so controls are not lost when Python restarts. Runtime and
+operator identities have separate collection-level roles. Neither should receive blanket database readWrite.
+Read `app/repository.py`, `app/security_store.py` and `config/atlas/`.
+
+## 7. Frontend-to-Python communication: two different paths
+
+The **frontend** is what the engineer interacts with. Streamlit executes Python to build the page and reruns
+that script after widget interactions. Browser state and Python session state are related but not identical.
+
+- Most engineering workspaces: Streamlit Python sends HTTP requests to FastAPI using httpx, with a bearer
+  access token. FastAPI performs independent authorization; hiding a widget is not a security boundary.
+- Existing vehicle visualization: Python creates SVG and passes it to a Streamlit custom-component iframe.
+  JavaScript renders the SVG and sends a selected record identifier back through Streamlit messages. Python
+  validates/uses that selection to refresh the inspector. The iframe does not need a database credential.
+- Public demonstration: Streamlit reads packaged, allowlisted synthetic snapshots directly. It does not
+  look up private MongoDB records or require an API key.
+
+Read `dashboard/streamlit_app.py`, `dashboard/vehicle_workspace.py`,
+`dashboard/vehicle_component/index.html` and `dashboard/public_workspace.py`.
+
+## 8. Engineering rules and dependency graphs
+
+**Deterministic** means the same supported inputs and parameters produce the same result. The verifier
+checks rules such as unique identities, valid references, hardware/software allowlists, supported revisions,
+interfaces, release status, variant context and BOM structure. Its default engineering as-of date is fixed for
+reproducibility, not automatically today's real-world effectivity.
+
+A **directed graph** stores entities and directional relationships. A **MultiDiGraph** keeps more than one
+relationship between the same pair. AutoPLM edges point dependent -> dependency; reverse traversal asks
+which dependents might be exposed to a changed item. Each path retains provenance and variant context.
+
+Connectivity means a relationship exists. It does not prove compatibility. Dangling, ambiguous, cyclic,
+unsupported and truncated relationships must be reported instead of being filled with guesses.
+
+Read `app/verification.py`, `app/mechanical.py`, `app/impact_models.py` and `app/dependencies.py`.
+
+## 9. What-if assessment and simulation are different operations
+
+A **what-if** changes a copied configuration to ask what would differ. `EngineeringProposal` binds typed
+add/replace/remove operations to a baseline digest. `assess` checks that digest, builds an isolated candidate,
+then reuses verification, twins and graph traversal for original/proposed reports. `discard` returns a
+discarded copy. This is in-memory assessment, not persistent engineering-change publication.
+
+A **discrete-event simulation** models events advancing through time. SimPy produces fictional component
+states/signals for the speed sensor, gateway, brake and cluster. It is not physical braking simulation. Current
+events record time/component/state/signal, not measured per-edge packet routes or transport latency.
+
+Read `app/what_if.py`, `app/twin.py` and their tests. A compatible version change can pass modeled rules
+while still failing migration reconciliation if it differs from the captured expected source.
+
+## 10. LangGraph, tools and AI recommendations
+
+An **LLM** generates text/structured suggestions; it can be wrong. A **workflow graph** names steps and
+controls which step follows. LangGraph coordinates bounded steps; it does not create engineering truth.
+
+The mapping workflow proposes a MappingPlan, validates it and retries/requires review. The investigation
+workflow extracts intent, plans useful tool calls, executes deterministic engineering tools, records evidence
+and optionally synthesizes citation-grounded reasoning. Calls/attempts are bounded; repeated definitive
+missing lookups are suppressed. Invented citations and unsupported reasoning are rejected.
+
+Offline providers are deterministic implementations. Mocked provider tests simulate responses. Neither is
+proof of actual live-model behavior. Live-provider verification and API credentials remain a separate gate.
+
+Read `app/agents.py`, `app/investigation.py`, `app/investigation_service.py` and the LLM/reliability tests.
+
+## 11. Authentication, authorization and human decisions
+
+**Authentication** verifies who the caller is. **Authorization** decides what that identity may do.
+Hosted Streamlit uses Auth0 OIDC authorization-code login and PKCE; it forwards an API-audience access
+token, not an ID token. FastAPI independently validates signature, issuer, audience, expiry, permitted client
+and scope, then reads the current issuer/subject reviewer grant. Email/profile roles do not grant access.
+
+`InvestigationReviews` persists reports and conditional terminal ACCEPT/REJECT decisions with mandatory
+comments and authenticated identity. A conditional update prevents two reviewers from silently overwriting
+one another. Embedded decision history is canonical; central audit mirroring can fail and is disclosed.
+Accepting an AI recommendation permits further consideration, not proposal application or job promotion.
+
+Read `app/oidc_auth.py`, `app/review_auth.py`, `app/investigation_review.py` and provisioning/security tests.
+
+## 12. The 3D renderer: implemented locally, hosted acceptance pending
+
+A browser **renderer** converts positions, colors and geometry into pixels. **WebGL** is the browser's
+graphics interface. **Three.js** supplies scenes, cameras, materials and meshes; **OrbitControls** moves
+the camera. A **raycast** projects a pointer into the scene to find an actual selectable record marker.
+These concepts describe presentation, not engineering verification or vehicle physics.
+
+Read `app/demo_scenarios.py` first: it loads only packaged synthetic records, checks typed models and
+hashes, and returns a detached copy. Then `dashboard/vehicle_scene.py` calls the existing `vehicle_view`,
+verification and dependency builders. Its typed `VehicleScene` contains real IDs, findings, relationships,
+variant context, unchanged twin fingerprint and an SVG fallback. No private database is queried.
+
+`dashboard/vehicle_3d_workspace.py` passes JSON into the Streamlit iframe. `vehicle_bridge.js` accepts
+parent render messages and returns allowlisted selected IDs. `vehicle3d.js` builds low-poly geometry,
+camera controls and raycasting. Python validates the returned ID, updates session state and reruns the
+inspector. The renderer reuses its scene/camera during ordinary selection reruns.
+
+Body/wheels/chassis are decorative and unselectable. Hardware boxes, software spheres and context
+octahedra correspond to actual records. Colors come from Python findings; missing/unassessed data is
+explicit. Green is not engineering approval. Current public samples have no typed mechanical parts, so
+that layer reports an honest empty state. Explosion offsets are illustrative, not physical motion.
+
+The local MIT-licensed Three.js 0.181.2 modules are pinned with hashes and installed as package data.
+Initial WebGL/asset failure restores selectable SVG. Local Windows Edge tests exercised actual rendering,
+camera gestures, raycasting, touch emulation and fallback; installed-package Streamlit also passed.
+No real mobile device, Safari/Firefox, hosted new 3D deployment, live model or current MongoDB run is claimed.
+Side-by-side comparison, interactive what-if editing and simulation playback are later-phase work.
+
+## 13. Deployment: source code versus running services
+
+Packaging installs app/dashboard and their assets. Locally Uvicorn serves FastAPI and Streamlit serves the
+dashboard separately. Hosted targets are Render, Streamlit Community Cloud, MongoDB Atlas and Auth0.
+Setting source code correctly does not prove an already running worker loaded it.
+
+Production startup validates OIDC/JWKS, secure MongoDB and initialized shared controls and fails closed
+with sanitized stage logging. Public UI snapshots remain independent of private services. Hosted login,
+current deployed revision, cookie/HSTS behavior and backup/restore need actual account/browser acceptance.
+Use [cloud runbook](../CLOUD_DEPLOYMENT_RUNBOOK.md) for configuration; never learn by editing live data.
+
+## 14. Initial study roadmap and future handover
+
+This is a starting roadmap, not a claim that the final project handover has happened.
+
+| Step | Learn first | Read / practice | Ready when you can explain |
+|---|---|---|---|
+| 1 | Python dictionaries, functions, classes, exceptions and types | models.py, data.py | Schema validity versus engineering validity. |
+| 2 | HTTP, JSON and dependency injection | api.py, dashboard HTTP adapters | One request, its validation, authorization and response. |
+| 3 | Persistence, unique indexes and conditional updates | repository.py, service.py | Source, staging, manifest and promotion revalidation. |
+| 4 | Graph direction, traversal and canonicalization | dependencies.py, twin.py | Exposure versus compatibility; fingerprints versus differences. |
+| 5 | Copies, provenance and reproducibility | what_if.py, mechanical.py | Why a hypothetical change cannot modify the baseline. |
+| 6 | State machines, tools, evidence and LLM failure | agents.py, investigation.py | Deterministic decisions versus optional generated recommendations. |
+| 7 | OIDC, tokens, grants, quotas and sessions | auth/security modules | Authentication, authorization and approval as separate gates. |
+| 8 | Streamlit reruns and browser messages | vehicle_scene, vehicle_3d_workspace and component JS | Trace JSON into a mesh and selected ID back into the inspector. |
+| 9 | Deployment, test evidence and debugging | CI, runbook and development log | What each test/environment proves and does not prove. |
+
+At project closure, extend this into a final source/version-specific handover with actual 3D, live-provider,
+hosted workflow and release evidence—or explicitly incomplete gates. Check off learning outcomes yourself;
+passing automated tests does not establish that you can independently explain the code.
+
+## Maintenance contract
+
+After each approved phase update all five learning files plus README.md and PROJECT_PROGRESS.md.
+Append a development entry; add/update decisions with status; revise actual diagrams; add source-grounded
+questions and a ten-part learning summary. Preserve earlier evidence and date any corrections. The checklist
+and append templates are in DEVELOPMENT_LOG.md. Repository-wide AGENTS.md makes this expectation
+visible to future development sessions. Phase 1 approval was subsequently received; later phases still require their own approval.
+
+
+### Phase 1 study order (2026-11-29)
+
+Learn Python dictionaries/Pydantic -> deterministic hashes -> Streamlit reruns/session state -> browser
+iframe messages -> Three.js scene/camera/mesh -> raycasting -> WebGL/package/browser tests. Read the
+ten-part Phase 1 summary and five safe exercises in INTERVIEW_PREPARATION.md. This is AI-assisted
+implementation; explanations/exercises are opportunities to learn, not claims you independently wrote it.

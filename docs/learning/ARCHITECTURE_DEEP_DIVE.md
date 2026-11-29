@@ -1,0 +1,329 @@
+# Architecture deep dive: actual interfaces and data flow
+
+Baseline: `c191032`, inspected 2026-11-29. See [complete module catalog](../ARCHITECTURE.md) for every
+module; this document explains the major boundaries in a study-friendly form. Paths below are repository
+relative. Named tests are evidence to read, not a claim they were rerun during this documentation setup.
+
+## 1. Learn the layers before the files
+
+A **contract** defines data shape. An **adapter** translates between shapes. A **service** coordinates a use
+case. A **repository** supplies persistence operations. A **renderer** presents results. Confusing these
+responsibilities makes it tempting to put compatibility logic into a UI or trust a model's suggestion.
+
+```mermaid
+flowchart LR
+    Public[Public visitor] --> PUI[Streamlit public workspace]
+    PUI --> Snapshots[Packaged synthetic snapshots]
+    Reviewer[Reviewer] --> Login[Auth0 and Streamlit login]
+    Login -->|Access token| API[FastAPI routes]
+    API --> Auth[JWT plus fresh reviewer grant]
+    Auth --> Controls[Quotas and locks]
+    Controls --> Services[Migration and investigation services]
+    Services --> Domain[Models, mapping, verification, twins and dependencies]
+    Services --> DB[MongoDB records and reports]
+    Auth --> Security[MongoDB grants and shared security]
+    Controls --> Security
+    Operator[Trusted operator CLI] --> Security
+```
+
+The diagram above preserves the original service/security overview. The subsequently implemented
+Phase 1 public 3D branch is detailed below; browser/hosted evidence remains separate from Python tests.
+
+## 2. Canonical contracts and source adapters
+
+**Purpose:** turn supported raw records into explicit typed data and retain an independent expected result.
+
+| Study field | Actual implementation |
+|---|---|
+| Paths | app/models.py, app/mapping.py, app/source_adapters.py, app/data.py |
+| Interfaces | Dataset and entity models; MappingPlan/FieldMapping, profile, baseline, transform, validate_plan; normalize_source; generate |
+| Inputs | Legacy entity dictionaries, schema A/B, mapping proposals, optional seeded synthetic inputs. |
+| Outputs | Canonical records or validation errors; expected source interpretation; separate synthetic ground truth. |
+| Dependencies | Pydantic, packaging.version, allowlisted transforms and explicit source contracts. |
+| Communication | Migration graph proposes mappings; service uses mapping output and independently normalized source. |
+| Errors | Extra/missing fields, unsupported units/types/transforms, nonfinite quantities and invalid versions are rejected. |
+| Tests | test_synthetic_data.py, test_domain_mapping.py, test_mapping_workflow.py, test_source_adapters.py. |
+
+The source adapter does not import the generator alias dictionary or mapper transformation registry.
+Independent implementation helps detect a mapper bug rather than confirming the same bug twice. It still
+shares canonical models/defaults; it is not an independent physical engineering oracle for arbitrary PLM data.
+
+## 3. Migration service and publication
+
+**Purpose:** coordinate a migration while preserving provenance and preventing invalid publication.
+
+| Study field | Actual implementation |
+|---|---|
+| Paths | app/service.py, app/repository.py, app/agents.py, app/resolution.py |
+| Interfaces | Upload, MigrationService.migrate/validate/promote/decide_mapping/propose_repair/decide_repair/report; Repository.source/records/approved_records/audit |
+| Inputs | Supported source envelope, mapper mode/plan, job ID, explicit authenticated decisions. |
+| Outputs | Persisted job state, source/staging, findings, twins, approved manifest, repairs and reports. |
+| Dependencies | Mapping graph, independent source adapters, verify, twin construction/comparison and PyMongo. |
+| Communication | API/CLI calls service; service invokes domain functions and repository/direct db operations. |
+| Errors | Unsupported source, conflicting state, provenance drift, stale staging, lock loss and failed fresh validation block progress. Partial publication is not an approved manifest. |
+| Tests | test_migration.py, test_additional_gates.py, test_persistence_api.py, test_promotion_authorization.py; integration/test_mongodb.py. |
+
+```mermaid
+sequenceDiagram
+    participant UI as Reviewer UI
+    participant API as FastAPI
+    participant S as MigrationService
+    participant V as Domain validation
+    participant DB as MongoDB
+    UI->>API: POST job with access token and source
+    API->>API: Authenticate, authorize and enforce limits
+    API->>S: migrate
+    S->>DB: Retain source and stage typed records
+    S->>V: Reconcile, verify and compare twins
+    V-->>S: Findings and differences
+    S->>DB: Persist validation state
+    UI->>API: Explicit promote decision
+    API->>S: promote(job, principal.subject)
+    S->>V: Fresh validation plus staging digest check
+    S->>DB: Conditional lock, copy, verify, audit, commit manifest
+    S-->>UI: Approved job or rejected operation
+```
+
+An **idempotent** request can be replayed without blindly duplicating the intended work. A **compare-and-set**
+write succeeds only if the stored state/revision still matches its precondition. This supports concurrency
+gates without claiming a multi-document transaction around every migration operation.
+
+## 4. Engineering verification and twins
+
+**Purpose:** separate typed shape, engineering rules, content comparison and illustrative behavior.
+
+| Study field | Actual implementation |
+|---|---|
+| Paths | app/verification.py, app/mechanical.py, app/twin.py |
+| Interfaces | verify, verify_mechanical, build_mechanical_structure; build_twin, compare_twins, scenario_records, simulate |
+| Inputs | Canonical records, selected variant, optional reference/as-of date/scenario/ticks/fault point. |
+| Outputs | Finding objects; selected configuration snapshot/fingerprint; path-based before/after differences; recorded events/states. |
+| Dependencies | NetworkX, SimPy, packaging.version and existing domain contracts. |
+| Communication | Service, what-if and investigation tools reuse these functions; UI adapters consume results. |
+| Errors | Unknown variants, invalid scenario/bounds or inconsistent records fail or emit explicit findings/unknown states; migration findings/differences prevent pass. |
+| Tests | test_engineering.py, test_mechanical.py, test_additional_gates.py, test_migration.py. |
+
+Canonicalization is deliberately scoped. Installed ECU ordering does not change a twin fingerprint; the
+code does not promise every arbitrary record/list reorder is equivalent. compare_twins maps ECU identities
+to precise paths rather than reporting only list positions. Read the hardware-revision regression to see
+how the path connects a visible difference to an engineering record.
+
+## 5. Typed dependency graph
+
+**Purpose:** explain potential upstream exposure while retaining relationship meaning and uncertainty.
+
+| Study field | Actual implementation |
+|---|---|
+| Paths | app/impact_models.py, app/dependencies.py |
+| Interfaces | EngineeringNode, DependencyEdge, Provenance, RelationshipContext, GraphIssue, ImpactPath; build_dependency_graph, reverse_dependencies |
+| Inputs | Actual supported entities and their explicit references/BOM relationships. |
+| Outputs | EngineeringDependencyGraph with MultiDiGraph, resolved/unassessed issues and deterministic bounded traversal. |
+| Dependencies | NetworkX, typed model registry and provenance contracts. |
+| Communication | Mechanical builder, what-if engine, investigation tools and visual adapters reuse the same graph. |
+| Errors | Duplicate/ambiguous/dangling/unsupported references remain diagnostic; bounded traversal reports truncation and handles cycles. |
+| Tests | test_dependencies.py, test_mechanical.py, test_what_if.py, test_vehicle.py. |
+
+Edges point **dependent -> dependency**. A variant can install hardware and configure software, while an
+assembly contains a part. Those are different edges even if they share endpoints. Reverse traversal asks
+who depends on the changed entity, carrying variant context so one variant's installation does not silently
+contaminate another's impact report. Constraints/annotations do not all propagate structural impact.
+
+## 6. Isolated what-if
+
+**Purpose:** compare a proposal against a baseline without changing authoritative records.
+
+| Study field | Actual implementation |
+|---|---|
+| Path | app/what_if.py |
+| Interfaces | RecordChange, EngineeringProposal, Assessment, baseline_digest, assess, discard |
+| Inputs | Baseline records and digest-bound whole-record add/replace/remove proposal, selected variants/bounds. |
+| Outputs | assessed/stale/discarded result, copied candidate, direct changes, findings, twin comparisons and impact paths. |
+| Dependencies | Dataset, canonical digest, verify, build_twin/compare_twins, typed graph/traversal. |
+| Communication | UI/investigation tools invoke pure assessment; no proposal persistence or apply endpoint exists. |
+| Errors | Stale digest, duplicate operations, invalid identities/kind replacement or malformed models block assessment. |
+| Tests | test_what_if.py, test_vehicle.py, test_mechanical.py. |
+
+The baseline is deep-copied; comparing both graphs preserves evidence for removals as well as additions.
+A valid assessed candidate is not automatically a valid migration, nor permission to publish it.
+
+## 7. Mapping and investigation graphs
+
+**Purpose:** bound optional AI proposals with typed outputs and deterministic evidence.
+
+| Study field | Actual implementation |
+|---|---|
+| Paths | app/agents.py, app/investigation.py, app/investigation_service.py, app/resolution.py, app/investigation_evaluation.py |
+| Interfaces | mapping_graph, OfflineMapper/LLMMapper; InvestigationRequest/ToolCall/ToolEvidence/InvestigationReport, EngineeringTools, OfflineInvestigator/LLMInvestigator, investigate; InvestigationService.load/run; RepairPlan/propose |
+| Inputs | Source records/profile or a request plus authoritative copied baseline; optional configured provider. |
+| Outputs | Mapping state, bounded evidence-backed report, uncertainties/missing evidence or constrained repair suggestion. |
+| Dependencies | LangGraph, optional LangChain ChatOpenAI, deterministic domain tools and citation validators. |
+| Communication | InvestigationService verifies approved/source-equivalent baseline before graph invocation; report service may persist its result. |
+| Errors | Provider/structured-response failures are sanitized; invalid/missing citations and unsupported reasoning are rejected. Definitive missing IDs suppress redundant lookups; transient errors are not automatically treated as absence. |
+| Tests | test_investigation.py, test_investigation_llm.py, test_investigation_reliability.py, test_investigation_api.py, test_mapping_workflow.py; live/test_investigation_live.py is opt-in. |
+
+Investigate the data, not hidden model reasoning. A report exposes tool history, provenance, deterministic
+findings, supported conclusions and missing conditions. The live provider is an optional source of structured
+suggestions; changing it cannot independently change the publication gate.
+
+## 8. Persistent human review
+
+| Study field | Actual implementation |
+|---|---|
+| Purpose/path | Preserve baseline-bound reports and auditable decisions: app/investigation_review.py. |
+| Interfaces | StoredInvestigation, ReviewInput, ReviewDecision, ReviewHistory, ReviewQueue, InvestigationReviews.create/get/queue/history/decide. |
+| Inputs | Authoritative request/result and authenticated principal; explicit ACCEPT/REJECT with comments. |
+| Outputs | Persistent investigation_reports document, pending queue or terminal decision history; audit mirror status. |
+| Dependencies | InvestigationService, report digest, PyMongo conditional writes and Repository.audit. |
+| Communication | FastAPI exposes create/read/queue/history/decision routes; dashboard calls them and renders typed responses. |
+| Errors | Corrupt report/baseline reference, missing identity/role/comments, duplicate/conflicting decision or storage failure is rejected/disclosed. |
+| Tests | test_investigation_review.py, test_investigation_api.py, test_investigation_workspace.py; real MongoDB integration tests include persistence/concurrency. |
+
+```mermaid
+sequenceDiagram
+    participant UI as Authenticated reviewer
+    participant API as API and authorization
+    participant B as Baseline service
+    participant G as Investigation graph
+    participant DB as MongoDB
+    UI->>API: Create investigation report
+    API->>B: Load approved, integrity-checked variant
+    B->>G: Copied records and context
+    G-->>API: Evidence, findings, uncertainties
+    API->>DB: Store baseline-bound report
+    UI->>API: Confirm ACCEPT/REJECT and comments
+    API->>DB: Conditional pending-to-terminal update
+    API->>DB: Mirror audit event
+    API-->>UI: Decisions and mirror status
+```
+
+## 9. Identity, authorization and production startup
+
+| Study field | Actual implementation |
+|---|---|
+| Paths | app/oidc_auth.py, app/review_auth.py, app/security_store.py, app/execution_security.py, app/startup_diagnostics.py, scripts/manage_reviewers.py. |
+| Interfaces | OIDCConfig/OIDCValidator; ReviewPrincipal/authenticated_review_user/authorized_reviewer; SecurityStore; engineering_operation/engineering_decision/RequestSizeLimit; startup_stage. |
+| Inputs | Bearer access token, protected configuration, issuer/subject grant and shared policy/budget metadata. |
+| Outputs | Verified identity and current role, bounded execution/decision permit, or denied/unavailable response. |
+| Dependencies | Auth0 discovery/JWKS, PyJWT, verified TLS MongoDB, majority writes, primary reads and existing role JSON. |
+| Communication | API dependencies enforce roles/quotas/locks; Streamlit forwards token only. Operator CLI uses a separate provisioning credential, not a public endpoint. |
+| Errors | 401 invalid/missing token; 403 insufficient role; 429 budget/capacity; 503 unavailable authorization. Startup errors log only stage/class and retain a generic fatal error. |
+| Tests | test_oidc_auth.py, test_review_identity.py, test_security_boundaries.py, test_execution_media_types.py, test_promotion_authorization.py, test_atlas_roles.py, test_reviewer_provisioning.py, test_startup_diagnostics.py. |
+
+RS256/issuer/audience/expiry/azp/scope checks cannot be replaced by UI identity hints. Runtime reads grants
+and policy; it cannot grant itself reviewer access or overwrite policy. Startup does not initialize missing
+production controls. Locks do not automatically expire while work might still run; recovery needs confirmed
+stopped workers and exact-owner matching. Collection privileges are not field-level immutability guarantees.
+
+## 10. Frontend, public snapshots and present vehicle component
+
+| Study field | Actual implementation |
+|---|---|
+| Paths | dashboard/streamlit_app.py, reviewer_login.py, public_workspace.py, investigation_workspace.py, vehicle.py, vehicle_workspace.py, vehicle_component/index.html; app/public_samples.py. |
+| Interfaces | configured_backend_url/validate_login_settings/reviewer_credential; api_request/validated/display_report; render_public_workspace; vehicle_view/vehicle_svg/render_vehicle. |
+| Inputs | Packaged public sample, protected API response, selected record, imported digest-bound proposal or access token. |
+| Outputs | Streamlit widgets/plots, SVG/inspector, report/history views and selection messages. |
+| Dependencies | Streamlit/httpx; existing domain functions for copied vehicle assessments; HTML component protocol. |
+| Communication | Python-to-API HTTP; Python-to-iframe SVG; iframe-to-Python selected ID. Public snapshot path avoids API/DB calls. |
+| Errors | Sanitized HTTP/export/login messages, stale proposal rejection, unknown records and missing public artifact failures; no private database fallback. |
+| Tests | test_dashboard.py, test_reviewer_login.py, test_investigation_workspace.py, test_vehicle.py, test_public_samples.py. |
+
+```mermaid
+sequenceDiagram
+    participant User as Engineer
+    participant UI as Streamlit Python
+    participant Frame as Current SVG iframe
+    User->>UI: Select variant or proposal
+    UI->>UI: Build view using actual records/assessment
+    UI->>Frame: SVG and current selection
+    User->>Frame: Click or keyboard-select component
+    Frame->>UI: Selected record ID message
+    UI->>UI: Validate ID and update session state
+    UI-->>User: Rerender inspector/highlight
+```
+
+## 11. Implemented public 3D branch — Phase 1, 2026-11-29
+
+| Component | Actual interface, inputs/outputs and dependencies |
+|---|---|
+| `app/demo_scenarios.py` | `VehicleBaseline`/`VehicleBaselines` validate fixed synthetic data; `build_vehicle_baselines(Path)` reproduces two input artifacts; `load_vehicle_baseline(sample_id)` returns copied records only after existing sample, manifest and target-record provenance checks. Uses Dataset, generate, artifact_hash/load_sample and importlib.resources. |
+| `app/public_data/vehicle_baseline_v1.json`, `vehicle_manifest_v1.json` | New explicit visual inputs and their canonical hash; no private DB fallback. Original public sample artifacts/hashes stay unchanged. |
+| `dashboard/vehicle_scene.py` | `build_vehicle_scene(records, variant_id, synthetic=...) -> VehicleScene`; `SceneNode` holds real record, type, status/text, illustrative position, findings, applicability and configuration. Calls vehicle_view/vehicle_svg, verify and build_dependency_graph. Preserves twin fingerprint and actual edge provenance. |
+| `dashboard/vehicle_3d_workspace.py` | `render_public_vehicle(sample_id)` loads records, chooses variant, declares `engineering_vehicle_3d`, validates selection IDs and maintains inspector/session state. Public workspace calls it before existing evidence tabs. No private endpoint/token. |
+| `dashboard/vehicle_component/vehicle_bridge.js` | Parent `streamlit:render` args `{scene, selected_id}` -> renderer; selection -> `{id,event}` using Streamlit v1 messages. SVG-only args preserve the private 2D workspace. Sanitizes fallback SVG and allowlists outgoing IDs. |
+| `dashboard/vehicle_component/vehicle3d.js` | `createVehicleRenderer(bridge)` returns `{update,resize}`; builds procedural decorative car plus record meshes, actual dependency lines, camera, OrbitControls, raycast picking and local UI controls. Same fingerprint/variant preserves scene resources and camera on reruns. |
+| HTML/CSS/vendor/ASSETS.md | Local import map, accessible controls, responsive 390px/desktop layout, MIT Three.js 0.181.2 with matching core/OrbitControls and hashes. pyproject package-data includes all assets; no runtime CDN. |
+
+Status originates from Python `verify`: affected failed records are failed; missing/unassessed references
+remain unavailable; eligible modeled checks may be verified, not authorized. Context records do not obtain
+an invented compatibility verdict. No JavaScript rule decides safety/fit. Mechanical layers have an explicit
+empty state for these samples. Decorative geometry is not pickable and has no engineering metadata.
+
+```mermaid
+flowchart LR
+    Catalog[Existing curated sample and provenance] --> Load[Typed visual baseline loader]
+    Inputs[New fixed synthetic input artifact and manifest] --> Load
+    Load --> Domain[Existing vehicle view, verification and dependency graph]
+    Domain --> Scene[Typed VehicleScene and unchanged twin fingerprint]
+    Scene --> Python[Public Streamlit wrapper]
+    Python -->|JSON, selected ID| Bridge[Existing component boundary extended]
+    Bridge --> Render[Local Three.js meshes and camera controls]
+    Render -->|Allowlisted ID, event| Python
+    Python --> Inspector[Actual record, findings and relationships]
+    Bridge -->|Initial WebGL or asset error| SVG[Selectable SVG fallback]
+```
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant UI as Streamlit Python
+    participant Adapter as Scene and domain adapters
+    participant Frame as Bridge and Three.js
+    User->>UI: Open public sample and variant
+    UI->>Adapter: Load fixed synthetic records and compute view
+    Adapter-->>UI: Typed scene, actual findings and provenance
+    UI->>Frame: scene JSON and selected_id
+    Frame->>Frame: Build meshes; render on updates and controls
+    User->>Frame: Raycast or list-select record marker
+    Frame-->>UI: id and event counter
+    UI->>UI: Allowlist ID, update session, rerun inspector
+    UI->>Frame: Same scene with new selected_id
+    Frame->>Frame: Preserve camera and geometry; update selection
+```
+
+Errors: tampered/unknown visual inputs fail closed with a public unavailable message; no MongoDB fallback.
+Absent inspector fields explicitly say unavailable. Initial WebGL/module failure shows a sanitized selectable
+SVG, not false 3D success. Context loss currently requests reload; a seamless mid-session SVG transition
+is not claimed. Scene resources are disposed on change and renderer/controls on pagehide. Pixel ratio is
+capped at 1.5; render-on-event avoids an idle animation loop. This is a small illustrative one-fleet scene.
+
+Tests: `tests/unit/test_vehicle_scene.py` covers typed integrity/provenance/detached data, unchanged twin
+fingerprints, actual edges/findings, missing references, variant scope and pinned assets. Existing
+test_vehicle/test_public_samples/test_dashboard retain legacy behavior. `tests/browser/test_vehicle_3d.py`
+uses opt-in isolated Windows Edge/CDP, actual WebGL and synthetic loopback fixtures; fallback checks do
+not substitute for a rendered scene. Installed-wheel/public Streamlit smoke checks were also performed.
+These are local/emulated results, not new hosted login, MongoDB, live provider or physical device evidence.
+
+## 12. Testing and deployment as separate evidence layers
+
+Read pyproject.toml, requirements.txt/lock, .github/workflows/ci.yml, render.yaml, docker-compose.yml and
+the cloud runbook. Packaged imports/assets, local pure functions, mocked providers, real disposable MongoDB,
+real browser WebGL and actual hosted Auth0 each prove different things. None can silently stand in for another.
+
+The Phase 0 run on 2026-11-29 passed 213 selected tests. The 735-pass/one-provider-skip result and 12 real
+MongoDB cases are historical November 14 evidence. Current hosted login, broad device/performance coverage
+and live LLM acceptance are not established. Phase 1's measured local browser evidence is recorded above;
+it does not close those separate gates.
+
+## Update rule
+
+For each approved phase, revise only affected component sections, add new real interfaces/tests, and update
+diagrams when communication changes. Keep future paths in explicitly planned sections until implementation
+and verification justify moving them. Record a dated correction in DEVELOPMENT_LOG rather than hiding a
+previously inaccurate claim. The final handover must use the then-current source and actual release evidence.
+
+
+### Phase 1 evidence correction
+
+The Phase 0 renderer proposal is implemented only to the Phase 1 boundary described above. Original
+audit and dated log entries remain historical. Existing source/target comparisons, what-if and simulation
+engines are reusable but are not connected as new 3D comparison/editing/playback features in this phase.

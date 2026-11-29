@@ -1,0 +1,13 @@
+{
+  "package": "three",
+  "version": "0.181.2",
+  "license": "MIT",
+  "source": "https://registry.npmjs.org/three/-/three-0.181.2.tgz",
+  "archive_sha256": "492c32ad1815b8ff261d398e0641e97df1f85fbc78cbc0a2d77bcf45de6e5cb0",
+  "files_sha256": {
+    "three.module.js": "1bb0b770bac5da2b59b21aa5fff4c547eeb864d4e408e4c36fbc6ced1dce0e9e",
+    "three.core.js": "03fb6e9fa08628385a9096948593251ae473239c7039496d7c280cba73d84631",
+    "OrbitControls.js": "e1cdf5833c6e0aa095bd1a4f67dffe68f35677a992e1fb26fe374b5b759ce267",
+    "LICENSE.txt": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601"
+  }
+}

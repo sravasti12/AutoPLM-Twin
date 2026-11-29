@@ -25,11 +25,14 @@ include = ["app*", "dashboard*"]
 
 [tool.setuptools.package-data]
 app = ["public_data/*.json"]
-dashboard = ["theme.css", "vehicle_component/*.html"]
+dashboard = ["theme.css", "vehicle_component/*.html", "vehicle_component/*.js", "vehicle_component/*.css",
+             "vehicle_component/*.md", "vehicle_component/vendor/*.js", "vehicle_component/vendor/*.txt",
+             "vehicle_component/vendor/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["integration: requires a real, isolated MongoDB instance"]
+markers = ["integration: requires a real, isolated MongoDB instance",
+           "browser: opt-in actual Chromium/WebGL acceptance against local synthetic fixtures"]
 
 [tool.ruff]
 line-length = 110

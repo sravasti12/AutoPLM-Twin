@@ -6,7 +6,25 @@ A functioning Python engineering prototype for migrating **fictional, synthetic*
 
 This project has no Teamcenter, Windchill, supplier, CAN hardware or production vehicle integration. Its signal simulation is a documented behavioral prototype, not validated vehicle physics.
 
+Project documentation: [PDF overview, setup and usage guide](docs/AutoPLM_Twin_Project_Guide.pdf),
+[editable guide](docs/PROJECT_GUIDE.md), and [module architecture and data flows](docs/ARCHITECTURE.md).
+
+Learning documentation: [start here](docs/learning/PROJECT_LEARNING_GUIDE.md),
+[architecture deep dive](docs/learning/ARCHITECTURE_DEEP_DIVE.md),
+[append-only development log](docs/learning/DEVELOPMENT_LOG.md),
+[technical decisions](docs/learning/TECHNICAL_DECISIONS.md), and
+[interview practice and phase summaries](docs/learning/INTERVIEW_PREPARATION.md).
+These distinguish implemented, mocked, planned and externally unverified work. The approved 3D mission's
+Phase 1 is now implemented and locally browser-verified; later mission phases still require approval.
+
 ## Live demonstration and verification
+
+**3D completion mission — Phase 1, 2026-11-29:** the public workspace now includes an interactive
+Three.js vehicle, actual synthetic record selection and deterministic verification statuses. The existing
+reviewer-only 2D workspace is preserved. Local Windows Edge/WebGL and installed-package Streamlit checks
+passed; this uncommitted implementation has not been deployed. The [Phase 0 audit](docs/PHASE0_3D_AUDIT.md)
+remains a historical pre-implementation assessment. Earlier complete-suite/hosting figures below remain
+November 14 evidence, not verification of the new renderer.
 
 Browse the deployed [public demonstration](https://autoplm-twin.streamlit.app/), backed by curated synthetic
 snapshots. The [FastAPI backend](https://autoplm-twin-api.onrender.com/health) was checked live: health,
@@ -15,7 +33,7 @@ The public dashboard was also visually verified in an isolated browser.
 
 ![Live AutoPLM Twin public dashboard](docs/images/hosted-public-demo.png)
 
-Latest complete local verification: **735 tests passed, one live-provider test skipped**, including all
+Recorded 2026-11-14 complete local verification: **735 tests passed, one live-provider test skipped**, including all
 **12 real MongoDB integration tests**. Ruff, Mypy across all **39 source modules**, and pip check passed.
 CI now checks all application, dashboard and script modules. Historical test totals below describe earlier
 checkpoints, not additional runs in this final verification.
@@ -284,7 +302,43 @@ Data flow: existing API job records → existing twin/what-if/graph libraries �
 
 Verification: **158 relevant tests passed**, including nine vehicle tests and all nine dashboard workspace cases; scoped Ruff and two-module Mypy passed. Streamlit AppTest covers proposal loading, component selection, original/proposed switching, reset and SVG-event response handling. SVG identity mapping, escaping and event-protocol code are tested. Actual browser pointer/keyboard dispatch, visual layout and a live API/MongoDB dashboard session have not been manually verified in this task.
 
-Limitations: proposal selection is session-only and imports proposal JSON rather than providing a change editor or durable proposal list. Schematic placement is illustrative; there is no CAD, 3D, physical-fit evaluation or authenticated engineering-change approval. Large fleets may need visualization filtering and performance work. Persistent proposal management and a dedicated assessment API remain future work; Phase 4E provides the separate investigation/review workspace below.
+Limitations: proposal selection is session-only and imports proposal JSON rather than providing a change editor or durable proposal list. Schematic placement is illustrative; that 2D workspace provides no CAD, 3D, physical-fit evaluation or authenticated engineering-change approval. The public 3D extension is documented separately below. Large fleets may need visualization filtering and performance work. Persistent proposal management and a dedicated assessment API remain future work; Phase 4E provides the separate investigation/review workspace below.
+
+## Interactive 3D Digital Twin Explorer — completion mission Phase 1
+
+Open **Public Demonstration** to explore a generic procedural passenger vehicle without login, MongoDB,
+backend access or live AI. Select either existing curated sample and its vehicle variant. Three.js 0.181.2
+and matching OrbitControls are pinned and packaged locally with their MIT license and hashes; there is no
+runtime CDN or separate JavaScript build. See [asset provenance](dashboard/vehicle_component/ASSETS.md).
+
+- Orbit, zoom, pan, reset or choose front/rear/side/top/isometric cameras; expand the canvas when needed.
+- Click a record marker, hover for its ID/status, search the component list or use the Python inspector.
+  Selection is synchronized through the Streamlit component protocol; ordinary selection reruns preserve
+  the camera. Body visibility/opacity, electronics/mechanical layers, actual dependency lines and adjustable
+  exploded separation are presentation controls, not changes to approved records.
+- Hardware boxes, software spheres and floating context markers map to actual variant-scoped records.
+  The inspector shows available revisions, versions, suppliers, lifecycle, relationships and findings;
+  absent fields say unavailable. Existing Python verification supplies status colors and text. Green means
+  modeled checks passed, not safety approval. Graph connectivity never establishes compatibility.
+- The body, chassis, interior and wheels are decorative and cannot be selected as engineering records.
+  Current samples contain no typed mechanical parts/assemblies; that layer reports its empty state.
+  Placement/explosion is illustrative, not OEM CAD, physical fit, dynamics or telemetry.
+- Initial WebGL/module failures show the existing selectable SVG fallback. Legacy 2D interactions remain
+  supported. Public inputs are fixed typed synthetic snapshots, integrity-checked against a new manifest
+  and the existing samples' target-record provenance; both original public sample hashes are unchanged.
+
+![Local 3D vehicle explorer with deterministic failure statuses](docs/images/phase1-vehicle-3d.png)
+
+**Fresh local verification:** 289 selected regression tests plus 14 what-if regressions passed; five actual
+Edge/WebGL tests passed, covering camera gestures, raycasting/hover, two-way selection, touch emulation,
+390px layout, layers/explosion and missing-WebGL/asset fallback. A built wheel installed in an isolated
+environment rendered the actual public Streamlit page outside the checkout and synchronized selection.
+Ruff, Mypy across 42 source files and pip check passed. These are not new MongoDB, live-model, hosted,
+Safari/Firefox or physical-mobile-device acceptance results. Exact commands and limits are in the progress log.
+
+Later mission phases remain **not implemented**: side-by-side 3D comparison, interactive public what-if
+editing, simulation playback and an integrated 3D AI panel. Existing backend capabilities are unchanged.
+This phase does not authorize deployment, publication or engineering approvals.
 
 ## Agentic Engineering Investigation Backend — Phase 4A
 

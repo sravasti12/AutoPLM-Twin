@@ -2,6 +2,119 @@
 
 All engineering data and behavior in this project are synthetic.
 
+## Permanent learning documentation setup (2026-11-29)
+
+**Status: documentation prerequisite established; Phase 1 still requires explicit approval.** Preserved all
+existing uncommitted Phase 0/project-guide/PDF/architecture changes. No application code, tests, dependency,
+secrets, deployment, database privilege/history, commit, push or tag was changed by this setup.
+
+Created five files under docs/learning/: PROJECT_LEARNING_GUIDE.md, ARCHITECTURE_DEEP_DIVE.md,
+DEVELOPMENT_LOG.md, TECHNICAL_DECISIONS.md and INTERVIEW_PREPARATION.md. Added root AGENTS.md
+so future repository work maintains them with README/progress after each approved phase. Updated README
+links and this tracker. These eight files are this setup's changes, separate from previous uncommitted docs.
+
+Content: beginner concepts and source-grounded study order; actual component paths/classes/functions,
+inputs/outputs/dependencies/communication/errors/tests and Mermaid diagrams; append-only phase log and
+completion template; ten status-tagged technical decision records; 30 interview questions/answers and a
+ten-part Phase 0 learning summary with five safe exercises. Added a ten-part learning-setup summary and
+an initial study roadmap; final source-specific learning handover is future work, not falsely marked done.
+
+Phase 0 findings are incorporated: public snapshot tabs do not invoke a renderer; private vehicle is SVG;
+Three.js/3D assets are absent; existing domains/what-if/graphs/traces can be reused but unsupported physics,
+compatibility and transport routes cannot be invented. Three.js versus Plotly is a documented proposal,
+not implemented/approved work. Historical alternatives/rationale are labeled retrospective analysis rather
+than fabricated design history. Codex-assisted code is not attributed as independently authored by the owner;
+proposed exercises/mastery outcomes are not claimed completed.
+
+Commands: focused source/document inspection; offline learning-document link/path/symbol/structure checks;
+git diff --check. No unit/integration/browser/LLM suite was rerun for documentation-only changes. Phase 0's
+213 passes in 32.12s are imported evidence from its actual run; November 14's 735/1/12/CI results remain
+historical. Current hosted reviewer/live-provider/3D browser acceptance remains unverified.
+
+Final offline documentation validation passed: five files, ten resolved local links, 38 existing source paths,
+31 referenced test files and 40 source symbols; 30 interview questions, ten decisions, five Mermaid blocks
+and ten Phase 0 summary sections confirmed. Markdown fences balance; git diff --check passed with an
+informational pre-existing LF/CRLF warning. This does not claim Mermaid/browser rendering or application
+test execution. Next step: owner reviews the learning baseline and approves Phase 1 before any renderer
+implementation. After each approved phase,
+append history, refresh affected diagrams/decisions/questions and provide/preserve the ten-part learning
+summary with 3–5 exercises. Do not defer maintenance until the end of the project.
+
+## 3D portfolio release mission — Phase 0 audit (2026-11-29)
+
+**Status: audit and implementation proposal complete; Phase 1 not started and requires approval.** Mission
+explicitly overrides the earlier autonomous completion authorization: one phase at a time, no commit/push,
+external changes, deployment, v1.0.0 tag or release without explicit approval. Current source checkpoint is
+c191032. Preserved pre-existing uncommitted ARCHITECTURE.md, README.md, PROJECT_PROGRESS.md and
+docs/ARCHITECTURE.md, docs/PROJECT_GUIDE.md, docs/AutoPLM_Twin_Project_Guide.pdf changes.
+
+Inspected actual frontend/public loaders/component, core models/twin/dependency/mechanical/what-if/SimPy,
+agent/provider/service/API boundaries, persistence/security architecture, synthetic builder/tests and packaging/
+CI/deployment docs. Confirmed root cause: public_workspace renders JSON/evidence only; streamlit_app exposes
+Interactive 2D Vehicle only to reviewers. vehicle_component/index.html is SVG/postMessage, not WebGL, and
+packaging includes only component HTML. No Three.js/OrbitControls/model assets exist. Current public sample
+projections are intentionally too narrow to reconstruct full scenes. A deployment restart alone cannot add 3D;
+actual current hosted revision was not established (public web fetch unavailable).
+
+Reusable behavior: authoritative component/variant/provenance adapter, independent verification/comparison,
+typed contextual dependency paths, isolated assessments, mechanical fixtures and actual SimPy events. Gaps:
+public synthetic full-scene contract/fixture, procedural renderer/controls and vendor asset packaging, browser
+acceptance, trace playback and public scenario integration. Explicitly distinguish compatible expected updates
+from target-only drift; don't relax migration validation. SimPy does not record measured per-edge transport,
+so arbitrary packet-route animation would invent evidence. Decorative geometry is never an engineering record.
+
+Proposal in docs/PHASE0_3D_AUDIT.md covers each mission phase, exact proposed files, relative complexity,
+safe synthetic isolation, pinning/attribution, responsive component lifecycle, performance measurement,
+authoritative status rules and Phase 1 acceptance gates. Recommend extending the existing Streamlit v1
+component with locally packaged, version-matched Three.js/OrbitControls/Raycaster and procedural generic
+geometry, preserving SVG fallback and existing backend safeguards. No React replacement, OEM asset download,
+new backend engine or CDN-only runtime. Other phase capabilities remain unimplemented until approved/tested.
+
+Fresh command: `python -m pytest tests/unit/test_public_samples.py tests/unit/test_vehicle.py tests/unit/test_dependencies.py tests/unit/test_mechanical.py tests/unit/test_what_if.py tests/unit/test_engineering.py tests/unit/test_migration.py -q --tb=short --basetemp=artifacts/phase0-3d-audit -p no:cacheprovider`:
+**213 passed in 32.12s**. Full 735/1/12 historical totals are not claimed rerun. No new 3D/browser/live-provider/
+MongoDB/remote-CI/hosted-auth acceptance was performed. Git confirms .env and .streamlit/secrets.toml ignored;
+no secret file contents were read. Official Three.js controls/license references were checked for the proposal.
+
+Phase 0 files: new docs/PHASE0_3D_AUDIT.md; synchronized additions to README.md and PROJECT_PROGRESS.md.
+No production/test/dependency/fixture/sample/permission changes. No commit, push, deployment or tag.
+Remaining blockers: Phase 1 approval; later configured live model and account-owner hosted identity/deployment
+access; actual installed-package/mobile/desktop/hosted WebGL acceptance. Next step is Phase 1's public
+data-driven 3D vertical slice only after user approval. Do not silently proceed into it.
+
+## Project PDF and complete architecture documentation (2026-11-14)
+
+Inspected source checkpoint c191032, current entry points/CLI/contracts/domain services/security boundaries,
+existing documentation and an AST inventory of all 39 application/dashboard/script Python modules.
+Created docs/ARCHITECTURE.md with a complete module catalog, inputs/outputs and callers, Mermaid system/
+migration/review diagrams, source-to-staging-to-publication flow, twin/dependency/what-if isolation,
+investigation/evidence/decision flow, 22-collection persistence map, authentication and operational limits.
+Historical root ARCHITECTURE.md is preserved and now points to the complete current reference.
+
+Created docs/PROJECT_GUIDE.md and its standalone six-page docs/AutoPLM_Twin_Project_Guide.pdf: project
+overview, technology roles, architecture, locked Python/MongoDB/FastAPI/Streamlit setup, public and reviewer
+usage, migration/twin/what-if/investigation/review walkthroughs, CLI commands, tests and troubleshooting.
+The guide clearly distinguishes prior verified results from current documentation checks, synthetic/domain
+limits, optional live LLM behavior and unverified hosted reviewer configuration. README.md links all three.
+
+Exact files created/modified: docs/ARCHITECTURE.md, docs/PROJECT_GUIDE.md,
+docs/AutoPLM_Twin_Project_Guide.pdf, ARCHITECTURE.md, README.md and PROJECT_PROGRESS.md.
+No application source, tests, dependency manifests, database records or deployment configuration changed.
+No commit, push or deployment performed for this documentation request.
+
+Verification: all 39 Python modules appear in the architecture reference; companion document links resolve;
+Markdown code fences balance; PDF parses as six A4 pages, 170882 bytes, with 13872 extracted characters and
+all required overview/architecture/setup/usage/testing/deployment sections. Rendered all six PDF pages to an
+ignored contact sheet and visually checked layout, tables, code blocks, cover and footers. No empty pages.
+git diff --check passed. No unit/integration suite was rerun for documentation-only work; historical 735
+passes/one provider skip remain labeled as prior evidence rather than new results.
+
+The initial installed-browser print command was unavailable. Used ReportLab/pypdf/pypdfium2 only in an
+isolated ignored artifacts/pdf-tools-venv environment to generate, parse and render the PDF; project/runtime
+dependencies were not changed. Markdown is the editable source; diagnostic render scripts/previews stay
+under ignored artifacts/. Existing public dashboard image was reused, without credentials/private data.
+Next step: review/share the PDF and module reference; hosted account-owner acceptance gates remain as
+documented in DEMONSTRATION_STATUS.md and the cloud runbook.
+
 ## Autonomous completion verification and release (2026-11-14)
 
 Started from clean tracked main/origin at 1ded27b. The user explicitly authorized finishing existing work,
@@ -1696,3 +1809,191 @@ The user subsequently supplied the traceback: 123 passed, 1 failed. The real Mon
   to avoid collision with the root app Python package.
 - Updated active test, architecture, file inventory and launch references.
 - No engineering logic changed.
+
+
+## 2026-11-29 — Approved completion mission Phase 1: Interactive 3D Digital Twin Explorer
+
+This is Phase 1 of the new 3D completion mission, not a restart of the historical domain-model Phase 1.
+User approval was received after the Phase 0 audit and learning-documentation setup. Only this phase was
+implemented. Historical pre-approval/no-renderer statements remain true at their earlier checkpoint and
+are superseded by this dated entry. Prior uncommitted guides/PDF/architecture/AGENTS.md are preserved.
+
+### Implemented and why
+
+- Public, actual browser WebGL vehicle integrated before existing recorded-evidence tabs, with local pinned
+  Three.js 0.181.2/MIT OrbitControls, procedural generic body/chassis/wheels/interior and record markers.
+- Orbit/zoom/pan/reset and five presets; search/hover/raycast/list/Python inspector selection; body
+  visibility/opacity; electronics/mechanical/dependency layers; adjustable explosion; expanded/mobile layout.
+- Typed synthetic visual-input contract and manifest; both existing target-record provenance hashes are
+  checked without rewriting the original samples. 13 baseline records; selected variant scene has 11
+  actual members and 33 explicit/derived existing dependency edges. No private DB/API/provider call.
+- Typed SceneNode/VehicleScene adapter reuses vehicle_view/verify/build_dependency_graph and unchanged
+  fingerprint semantics. Actual findings drive statuses. Missing data is unavailable, decorative geometry
+  is unselectable and graph connectivity/green status is never approval or a physical-fit conclusion.
+- Existing SVG-only component path retained, including click/Enter/Space; initial WebGL/asset failure
+  produces selectable SVG. Render-on-event, capped pixel ratio and disposal bound small-scene work.
+- Public inspector exposes available record ID/name/kind/revision/version/supplier/lifecycle, actual
+  relationships, applicability/configuration and findings. Missing fields are explicit. Current samples
+  contain no typed mechanical parts: empty mechanical layer rather than fabricated wheel/suspension data.
+
+### Exact Phase 1 files created or modified
+
+- app/demo_scenarios.py; app/public_data/vehicle_baseline_v1.json; app/public_data/vehicle_manifest_v1.json.
+- dashboard/public_workspace.py; dashboard/vehicle_3d_workspace.py; dashboard/vehicle_scene.py.
+- dashboard/vehicle_component/index.html; vehicle_bridge.js; vehicle3d.js; vehicle3d.css; ASSETS.md.
+- dashboard/vehicle_component/vendor/three.module.js; three.core.js; OrbitControls.js; LICENSE.txt; versions.json.
+- pyproject.toml; scripts/build_public_samples.py; tests/unit/test_vehicle.py; tests/unit/test_vehicle_scene.py;
+  tests/browser/test_vehicle_3d.py.
+- README.md; PROJECT_PROGRESS.md; all five docs/learning/*.md files; docs/images/phase1-vehicle-3d.png;
+  docs/images/phase1-vehicle-3d-mobile.png.
+
+Prior unrelated documentation files remain uncommitted; they were not recreated or deleted in this phase.
+Ignored artifacts hold test logs/browser profiles/build wheel/helpers/screenshots; these are local evidence,
+not source/configuration or a release. No engineering, authentication, authorization, persistence or LLM
+module changed. No Python dependencies/lock versions changed; frontend vendor files are newly pinned.
+
+### Important interfaces and decisions
+
+load_vehicle_baseline -> build_vehicle_scene -> render_public_vehicle -> component bridge ->
+createVehicleRenderer/update/present/hit -> `{id,event}` -> validated Python session/inspector.
+See TD-11 (implements TD-09 proposal), TD-12 (separate synthetic visual inputs) and TD-13 (presentation
+versus domain authority) in docs/learning/TECHNICAL_DECISIONS.md. The deep dive contains updated diagrams.
+
+### Actual verification and commands
+
+1. `python -m pytest tests/unit/test_vehicle_scene.py tests/unit/test_vehicle.py tests/unit/test_public_samples.py tests/unit/test_dashboard.py tests/unit/test_reviewer_login.py tests/unit/test_migration.py tests/unit/test_engineering.py tests/unit/test_mechanical.py tests/unit/test_dependencies.py tests/unit/test_promotion_authorization.py tests/unit/test_security_boundaries.py -q --tb=short --basetemp=artifacts/phase1-final-regressions -p no:cacheprovider`
+   **289 passed in 18.44s**, with 117 existing mongomock utcnow deprecation warnings.
+2. `python -m pytest tests/unit/test_what_if.py -q --tb=short --basetemp=artifacts/phase1-what-if -p no:cacheprovider`
+   **14 passed in 0.20s**. These plus the selected regressions total 303 distinct unit/dashboard/security cases.
+3. `$env:AUTOPLM_BROWSER_TESTS='1'; python -m pytest tests/browser/test_vehicle_3d.py -q --tb=short --basetemp=artifacts/phase1-browser-touch -p no:cacheprovider`
+   **5 passed in 3.99s** in isolated headless Windows Edge with actual WebGL. Tests cover camera presets,
+   native orbit/right-pan/wheel, mesh hover/raycast click, selection synchronization, visibility/opacity,
+   explosion/edges, 390px responsive layout, emulated touch orbit, actual failure status, unavailable WebGL,
+   blocked local asset and SVG Enter/Space/legacy payload compatibility. No runtime CDN requests.
+4. `python -m ruff check app dashboard tests scripts`: passed.
+   `python -m mypy --explicit-package-bases app dashboard scripts`: passed, **42 source files**.
+   `python -m pip check`: no broken requirements.
+5. `python -m pip wheel . --no-deps --wheel-dir artifacts/phase1-dist`: passed after permitted network
+   access to the declared setuptools build requirement; initial sandbox attempt failed with WinError 10013.
+   Installed the wheel with `pip install --no-deps --force-reinstall` into the existing isolated artifact
+   environment. From outside checkout, `python -I` verified site-packages imports, fixed synthetic inputs,
+   scene, CSS/HTML and all vendor hashes. Actual installed Streamlit public page/iframe and selection rerun
+   passed in an isolated browser with backend deliberately unavailable. A helper's initial document.body
+   loading race was fixed with an optional-chain readiness condition; no application change was needed.
+6. Local isolated smoke: 11 record nodes, 1,380 rendered triangles, measured first render **164.6ms**.
+   This is one local headless run, not a general performance/FPS benchmark. Screenshots are synthetic only.
+   Browser/unit/package results do not imply deployed Cloud/Auth0/mobile-device acceptance.
+
+### Bugs encountered and fixes
+
+- Moving legacy event code to the bridge broke a source-inspection test and Windows default decoding;
+  it now inspects HTML plus external bridge explicitly as UTF-8 while preserving the same protocol asserts.
+- A new status test initially expected an unaffected variant; actual deterministic finding provenance also
+  affected it, so the expectation was corrected to the real verifier result rather than weakening the engine.
+- Mobile test harness lacked a viewport meta tag; corrected the harness so 390px emulation is meaningful.
+- Selection suppression initially compared the last emitted ID. Selecting A -> Python B -> A could be
+  ignored; compare against current renderer selection instead, with a focused real-browser regression.
+- A browser-helper deprecated connection pattern was changed to context-managed websockets. Ruff line
+  lengths were corrected. No domain behavior was altered to make tests pass.
+
+### Limitations, remaining work and approval gate
+
+- This is a small illustrative one-fleet configuration, not CAD/validated dynamics/physical fit/live telemetry.
+  Body/wheels are decorative; floating context nodes are not physical installations. No new mechanical dataset.
+- Actual Windows Edge rendering and emulated touch passed; Safari/Firefox and physical mobile devices are
+  unverified. Initial failures fall back to SVG; mid-session WebGL context loss currently instructs reload.
+- No fresh MongoDB/live-provider run: persistence/provider logic was unchanged. Existing reviewer/security
+  regressions passed, but this phase does not claim current hosted Auth0 acceptance or a new remote CI run.
+- Source/target 3D comparison, public what-if editing, scenario expansion, simulation playback, AI panel,
+  final portfolio polish, hosted 3D and release gates remain later phases. Existing engines were not rebuilt.
+- Next recommended task, only after user approval: completion mission Phase 2, original/proposed twin
+  comparison and overlays, reusing the existing twin/what-if contracts. No new phase has started.
+- No deployment, commit, push or tag. Original historical audit/identity evidence is untouched.
+
+### Learning summary
+
+
+See also the persistent Phase 1 interview/learning summary.
+
+### 1. What we built
+
+An actual local-browser Three.js passenger vehicle in the public Streamlit page: camera controls,
+record picking/search/hover, body opacity/layers/explosion, a real engineering inspector and SVG fallback.
+AI-assisted implementation is locally verified; hosted deployment and later phases remain unverified/planned.
+
+### 2. Why we built it
+
+Tables and a private 2D schematic could not explain the public vehicle configuration visually. The new
+adapter makes existing deterministic engineering evidence inspectable without creating a public database gateway.
+
+### 3. How it works step by step
+
+Choose a curated sample -> validate fixed synthetic input hashes -> select a real variant -> call existing
+domain functions -> build typed scene -> send JSON into iframe -> draw meshes -> raycast/list-select ID ->
+validate ID in Python -> rerun actual inspector while preserving camera. Presentation never applies a change.
+
+### 4. Files to study
+
+app/demo_scenarios.py; dashboard/vehicle_scene.py; dashboard/vehicle_3d_workspace.py;
+dashboard/public_workspace.py; dashboard/vehicle_component/{index.html,vehicle_bridge.js,vehicle3d.js,
+vehicle3d.css,ASSETS.md}; tests/unit/test_vehicle_scene.py; tests/browser/test_vehicle_3d.py.
+
+### 5. Important functions and classes
+
+VehicleBaseline/VehicleBaselines and load_vehicle_baseline validate input; SceneNode/VehicleScene and
+build_vehicle_scene shape the payload; render_public_vehicle owns Streamlit state; createVehicleRenderer
+owns scene/camera/resources; renderer update/present/hit manage record meshes, selection and raycasting.
+Existing verify/build_dependency_graph/vehicle_view remain the engineering authorities.
+
+### 6. Data flow
+
+Packaged synthetic records + manifest + original sample provenance -> Python domain results -> scene JSON
+-> local Three.js iframe -> selected ID/event -> validated Streamlit session state -> record inspector.
+Neither an access token nor MongoDB URI belongs in this flow. Legacy SVG uses the same message boundary.
+
+### 7. Concepts to learn first
+
+Python lists/dictionaries, Pydantic validation, canonical SHA-256, copies/immutability, HTTP versus iframe
+messages, Streamlit reruns/session state, JavaScript modules, scene/mesh/camera, raycasting and test evidence layers.
+
+### 8. Five safe practical exercises
+
+1. Trace F0000-brake from the fixed JSON through SceneNode into its mesh; explain each field's origin.
+2. On a copied synthetic list, remove a referenced ECU and inspect the explicit unavailable marker/findings.
+3. Select gateway, move the camera and select brake in the inspector; observe camera persistence and IDs.
+4. Change only a local presentation color or camera preset and explain why the Python fingerprint stays unchanged.
+5. Run the focused tests; then simulate unavailable WebGL in the opt-in browser test and explain why SVG passing alone is insufficient.
+
+These exercises are proposals for you, not claims you have completed them. Do not use private/production data.
+
+### 9. Interview questions and source-grounded answers
+
+- **Beginner: Is the 3D car the digital twin calculation?** No. Python constructs/hashes the configuration; Three.js renders a typed presentation of records and computed findings.
+- **Intermediate: How do clicks reach Python?** Raycasting/list selection yields a known ID; the Streamlit v1 component returns `{id,event}`. Python allowlists IDs, updates session state and reruns the inspector.
+- **Architecture: Why no public backend query?** Packaged synthetic records are integrity-checked and bound to the existing sample provenance. Public browsing cannot select arbitrary private MongoDB records.
+- **Debugging: Why might selection A stop working after selecting B in Python?** A renderer that deduplicates against its last emitted ID can reject a valid repeated A. Compare against current selected ID; the regression exercises A -> Python B -> A.
+- **Trade-off: Why procedural Three.js rather than Plotly/OEM CAD?** It meets mesh picking/camera/layer controls within the existing iframe, avoids another framework and licensing ambiguity, but needs GPU lifecycle/browser checks and is not accurate CAD.
+- **Security: Does green mean approved?** No. Existing modeled checks can pass; no UI interaction can grant reviewer roles, approve publication or establish physical safety.
+- **Testing: What remains unproven?** Actual hosted new-renderer delivery/login, Safari/Firefox, physical touch devices, fleet-scale performance and seamless recovery from mid-session WebGL context loss.
+
+### 10. What to explain without Codex
+
+Sketch the end-to-end record -> scene -> mesh -> selected ID -> inspector flow. Locate the source and tests,
+explain decorative versus modeled entities and verdict versus selection, justify fixed public data and local
+vendor packaging, distinguish local browser evidence from hosted acceptance, and state why later phases need approval.
+
+
+### Phase 1 final verification addendum — 2026-11-29
+
+- Repeated the same five browser acceptance cases against the installed wheel from outside the checkout
+  using `python -I -m pytest test_installed_vehicle_3d.py -q --tb=short --basetemp=pytest-installed -p no:cacheprovider`
+  with browser opt-in and its marker registered: **5 passed in 3.90s**. These are the same five cases, not
+  five additional distinct tests. Source-tree browser result remains 5 passed in 3.99s.
+- Final `python -m ruff check app dashboard tests scripts` passed;
+  `python -m mypy --explicit-package-bases app dashboard scripts` passed (42 source files).
+- `git diff --check` passed with informational LF/CRLF normalization warnings. Offline documentation
+  validation passed: five learning files, 43 local links and balanced Markdown fences; both original public
+  artifact hashes unchanged. This is reference/structure validation, not a Mermaid renderer acceptance claim.
+- Visually inspected desktop, 390px mobile-emulation and installed Streamlit screenshots. Removed only
+  the newly generated, workspace-verified build directory; original uncommitted work remains preserved.
+- No new phase, deployment, commit, push or tag was started. Phase 2 requires explicit approval.

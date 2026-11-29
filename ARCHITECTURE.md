@@ -1,5 +1,8 @@
 # Architecture and engineering decisions
 
+These are historical foundation design notes. For the current complete module catalog, security boundaries
+and migration/investigation/what-if data-flow diagrams, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 The diagram and launch instructions are in README.md. Modules are intentionally grouped by responsibility rather than creating dozens of empty packages.
 
 | Module | Responsibility |

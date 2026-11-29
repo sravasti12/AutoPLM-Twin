@@ -133,3 +133,6 @@ def build_samples(destination: Path) -> None:
 
 if __name__ == "__main__":
     build_samples(Path(__file__).resolve().parents[1] / "app" / "public_data")
+    from app.demo_scenarios import build_vehicle_baselines
+
+    build_vehicle_baselines(Path(__file__).resolve().parents[1] / "app" / "public_data")

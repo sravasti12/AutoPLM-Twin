@@ -104,7 +104,9 @@ def test_svg_escapes_record_content():
 
 
 def test_svg_component_event_protocol():
-    source = Path("dashboard/vehicle_component/index.html").read_text()
+    source = Path("dashboard/vehicle_component/index.html").read_text(encoding="utf-8")
+    source += Path("dashboard/vehicle_component/vehicle_bridge.js").read_text(encoding="utf-8")
+    source = source.replace("'", '"')
     for event in ("streamlit:render", "streamlit:componentReady", "streamlit:setComponentValue"):
         assert event in source
     assert 'closest("[data-record]")' in source

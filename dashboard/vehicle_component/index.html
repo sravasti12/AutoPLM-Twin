@@ -1,21 +1,4 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><style>
-body{margin:0;background:#fff;font-family:Arial,sans-serif}
-#vehicle{overflow:auto;max-height:680px;border:1px solid #dee5ef;border-radius:10px}
-svg{display:block;width:100%;min-width:800px;height:auto}g[data-record]{cursor:pointer}
-g[data-record]:focus rect,g[data-record]:hover rect{stroke:#2563eb;stroke-width:3}
-</style></head><body><div id="vehicle"></div><script>
-const send=(type,payload={})=>window.parent.postMessage({isStreamlitMessage:true,type,...payload},"*");
-window.addEventListener("message",event=>{
- if(event.data.type!=="streamlit:render")return;
- document.getElementById("vehicle").innerHTML=event.data.args.svg;
- send("streamlit:setFrameHeight",{height:Math.min(685,document.body.scrollHeight+2)});
-});
-function select(event){
- const marker=event.target.closest("[data-record]");
- if(marker)send("streamlit:setComponentValue",{value:{id:marker.dataset.record,event:Date.now()},dataType:"json"});
-}
-document.addEventListener("click",select);
-document.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();select(event)}});
-send("streamlit:componentReady",{apiVersion:1});
-</script></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="vehicle3d.css"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head><body>
+<section id="explorer" hidden aria-label="Interactive illustrative 3D vehicle"><div class="toolbar"><strong>Configuration twin</strong><label>Camera <select id="camera"><option value="iso">Isometric</option><option value="front">Front</option><option value="rear">Rear</option><option value="side">Side</option><option value="top">Top</option></select></label><button id="reset">Reset camera</button><button id="expand">Expand view</button><label>Layer <select id="layer"><option value="overview">Vehicle overview</option><option value="ecu">ECU architecture</option><option value="mechanical">Mechanical architecture</option><option value="dependencies">Dependency network</option></select></label></div>
+<div class="workstation"><aside class="options"><label>Find component<input id="search" type="search" placeholder="ID, name or type" autocomplete="off"></label><div id="components" role="listbox" aria-label="Engineering components"></div><label><input id="body" type="checkbox" checked> Show illustrative body</label><label>Body opacity<input id="opacity" type="range" min="0.05" max="1" step="0.05" value="0.25"></label><label><input id="mechanical" type="checkbox" checked> Mechanical records</label><label><input id="electronics" type="checkbox" checked> ECUs / sensors / software</label><label><input id="connections" type="checkbox"> Dependency connections</label><label>Exploded separation<input id="explode" type="range" min="0" max="2" step="0.05" value="0"></label><p class="muted">Body, chassis and wheels are decorative. Floating markers are logical/context records.</p></aside><div id="viewport" tabindex="0" aria-label="3D vehicle. Drag to rotate, scroll to zoom, right drag to pan."><div id="tooltip" role="tooltip" hidden></div><div id="selection" aria-live="polite"></div><div class="gesture">Drag: orbit · Wheel/pinch: zoom · Right drag/two fingers: pan</div><div id="notice" class="notice" hidden></div></div></div>
+<div class="legend"><span class="verified">● Verified modeled checks</span><span class="failed">● Failed verification</span><span class="review">● Review / exposure</span><span class="unavailable">● Missing / unassessed</span><span class="selected">● Selected</span></div><p class="disclaimer">Illustrative configuration twin — not OEM CAD, validated physics, live telemetry or engineering approval.</p></section><section id="fallback" hidden><p id="fallback-message" role="status">Interactive 2D fallback</p><div id="vehicle"></div></section><script src="vehicle_bridge.js"></script></body></html>
