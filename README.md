@@ -15,7 +15,7 @@ Learning documentation: [start here](docs/learning/PROJECT_LEARNING_GUIDE.md),
 [technical decisions](docs/learning/TECHNICAL_DECISIONS.md), and
 [interview practice and phase summaries](docs/learning/INTERVIEW_PREPARATION.md).
 These distinguish implemented, mocked, planned and externally unverified work. The approved 3D mission's
-Phase 1 is now implemented and locally browser-verified; later mission phases still require approval.
+Phases 1 and 2 are now implemented and locally browser-verified; later mission phases still require approval.
 
 ## Live demonstration and verification
 
@@ -336,9 +336,48 @@ environment rendered the actual public Streamlit page outside the checkout and s
 Ruff, Mypy across 42 source files and pip check passed. These are not new MongoDB, live-model, hosted,
 Safari/Firefox or physical-mobile-device acceptance results. Exact commands and limits are in the progress log.
 
-Later mission phases remain **not implemented**: side-by-side 3D comparison, interactive public what-if
-editing, simulation playback and an integrated 3D AI panel. Existing backend capabilities are unchanged.
+Phase 2 subsequently adds read-only source/target 3D comparison below. Interactive public what-if
+editing, simulation playback and an integrated 3D AI panel remain later-phase work. Existing backend
+capabilities are unchanged.
 This phase does not authorize deployment, publication or engineering approvals.
+
+## Source and Target 3D Comparison — completion mission Phase 2
+
+In **Public Demonstration**, select **Difference overlay**, **Side-by-side**, **Source** or **Migrated target**
+under **3D comparison view**. The two existing synthetic samples now load a provenance-checked source/target
+pair. Equivalent data shows no twin differences; the revision-drift sample shows the exact brake revision
+change and actual target verification findings. No database, backend credential or live model is required.
+
+The existing Python `compare_twins` engine is authoritative for paths and before/after values. The pure
+what-if engine supplies provenance-bearing dependency exposure paths; its internal comparison proposal is
+never stored, submitted, approved or applied. Each configuration retains its own actual twin fingerprint.
+
+- Two real WebGL scenes appear beside each other above 1,000px component width and stack below that width.
+  Cameras can be linked or independent; synchronization happens inside the iframe without Python reruns.
+  A shared selected record ID updates both scenes and the engineering inspector.
+- Change outlines distinguish modified, added, removed and potentially affected markers. Removed/absent
+  configuration members remain selectable as explicit ghost markers. Base fill and text still show Python
+  verification status: an amber exposure outline cannot turn a failed check green or imply incompatibility.
+- The inspector displays source/target records, variant membership, precise twin differences, separate
+  findings and impact paths. An ECU removed from a variant can still exist globally; membership is separate
+  from record deletion. Missing fields/references remain unavailable. Traversal truncation is reported.
+- The adapter supports ECU additions/removals, hardware/software changes, missing dependencies and existing
+  mechanical/BOM structures. Mechanical revisions, BOM changes and affected assemblies are tested using the
+  existing mixed-product fixture. **No mechanical public sample was added**: the published catalog remains
+  its two original examples, with unchanged artifact hashes and unchanged legacy fingerprints.
+
+![Local paired source and target vehicle comparison](docs/images/phase2-source-target.png)
+
+Local Phase 2 verification: **313 selected regressions passed**, followed by **22 focused tests passed**
+(including source-provenance rejection and deep-path truncation added afterward). The runs overlap; do not
+sum their counts. **Seven Edge/WebGL tests passed**, including the five preserved Phase 1 cases, and those
+same seven passed against an installed wheel outside the checkout. Ruff, Mypy across **43 source files** and
+pip check passed. The actual installed Streamlit page also passed canvas-to-Python selection and
+paired-view switching without a backend. See PROJECT_PROGRESS.md for commands, warnings and limits.
+
+This is public synthetic read-only comparison, not a new private-job API or engineering approval flow.
+No scenario editor/catalog expansion, simulation playback or AI panel is implemented in this phase.
+Hosted deployment, Safari/Firefox and physical mobile-device acceptance remain unverified.
 
 ## Agentic Engineering Investigation Backend — Phase 4A
 

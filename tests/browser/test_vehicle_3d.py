@@ -1,6 +1,7 @@
 """Opt-in real Edge/WebGL acceptance. Uses only loopback synthetic fixture and local assets."""
 
 import base64
+import copy
 import json
 import os
 import socket
@@ -16,7 +17,8 @@ import httpx
 import pytest
 from websockets.sync.client import connect
 
-from app.demo_scenarios import load_vehicle_baseline
+from app.demo_scenarios import load_vehicle_baseline, load_vehicle_pair
+from dashboard.vehicle_comparison import build_vehicle_comparison
 from dashboard.vehicle_scene import build_vehicle_scene
 
 pytestmark = [pytest.mark.browser, pytest.mark.skipif(
@@ -98,13 +100,22 @@ def browser(tmp_path_factory):
         for name in ("synthetic-equivalent", "synthetic-hardware-revision-drift")
     }
     scene = scenes["synthetic-equivalent"]
+    comparison = build_vehicle_comparison(*load_vehicle_pair("synthetic-hardware-revision-drift"),
+                                         "F0000-standard", synthetic=True).model_dump(mode="json")
+    original = load_vehicle_baseline()
+    removed_records = copy.deepcopy(original)
+    variant = next(row for row in removed_records if row["id"] == "F0000-standard")
+    variant["installed_ecus"].remove("F0000-brake")
+    variant["software_configuration"].pop("F0000-brake")
+    removed = build_vehicle_comparison(original, removed_records, variant["id"],
+                                       synthetic=True).model_dump(mode="json")
     harness = """<!doctype html><html><head>
       <meta name="viewport" content="width=device-width,initial-scale=1">
       </head><body style="margin:0"><iframe id="frame" title="Vehicle test"
       style="border:0;width:100%;height:950px" src="/component/index.html"></iframe><script>
       window.payload=SCENE;window.selections=[];
       window.sendScene=()=>document.getElementById('frame').contentWindow.postMessage({type:'streamlit:render',
-        args:{scene:window.payload,selected_id:window.selected||'F0000-brake'}},location.origin);
+        args:{scene:window.payload,selected_id:window.selected||'F0000-brake',...(window.extra||{})}},location.origin);
       window.addEventListener('message',e=>{if(e.data.type==='streamlit:componentReady')window.sendScene();
         if(e.data.type==='streamlit:setFrameHeight')document.getElementById('frame').style.height=e.data.height+'px';
         if(e.data.type==='streamlit:setComponentValue'){window.selected=e.data.value.id;window.selections.push(e.data.value);window.sendScene();}});
@@ -118,6 +129,10 @@ def browser(tmp_path_factory):
             elif path == "/drift":
                 content = json.dumps(scenes["synthetic-hardware-revision-drift"]).encode()
                 mime = "application/json"
+            elif path == "/comparison":
+                content, mime = json.dumps(comparison).encode(), "application/json"
+            elif path == "/removed":
+                content, mime = json.dumps(removed).encode(), "application/json"
             elif path.startswith("/component/"):
                 candidate = (assets / path.removeprefix("/component/")).resolve()
                 if not candidate.is_relative_to(assets) or not candidate.is_file():
@@ -243,6 +258,28 @@ def test_body_explosion_layers_expansion_mobile_and_console(browser):
     assert all(urlsplit(url).hostname in ("127.0.0.1", None) for url in browser.requests)
 
 
+def test_removed_members_are_selectable_ghosts_only_in_overlay(browser):
+    browser.command("Emulation.setDeviceMetricsOverride", {
+        "width": 1280, "height": 1000, "deviceScaleFactor": 1, "mobile": False,
+    })
+    browser.evaluate("fetch('/removed').then(r=>r.json()).then(p=>{window.removed=p;window.payload=p.overlay;"
+                     "window.extra={comparison_mode:'Difference overlay'};window.sendScene()})")
+    browser.wait("window.vehicle3dDiagnostics().nodes.some(n=>n.id==='F0000-brake' && "
+                 "n.changeState==='removed' && !n.present && n.visible && n.outlineVisible)")
+    browser.evaluate("document.querySelector('#explorer [data-id=\"F0000-gateway\"]').click();"
+                     "document.querySelector('#explorer [data-id=\"F0000-brake\"]').click()", True)
+    assert browser.snapshot()["selectedId"] == "F0000-brake"
+    assert browser.evaluate("window.selections.at(-1).id") == "F0000-brake"
+    browser.evaluate("window.payload=window.removed.target;window.extra={comparison_mode:'Migrated target'};"
+                     "window.sendScene()")
+    browser.wait("window.vehicle3dDiagnostics().nodes.some(n=>n.id==='F0000-brake' && !n.visible)")
+    browser.evaluate("window.payload=window.removed.source;window.extra={comparison_mode:'Source'};"
+                     "window.sendScene()")
+    browser.wait("window.vehicle3dDiagnostics().nodes.some(n=>n.id==='F0000-brake' && "
+                 "n.present && n.visible && !n.outlineVisible)")
+    assert all(urlsplit(url).hostname in ("127.0.0.1", None) for url in browser.requests)
+
+
 def test_native_orbit_pan_zoom_and_mesh_hover_selection(browser):
     browser.command("Emulation.setDeviceMetricsOverride", {
         "width": 1280, "height": 1000, "deviceScaleFactor": 1, "mobile": False,
@@ -318,3 +355,73 @@ def test_webgl_and_missing_asset_fallback_preserve_svg_keyboard_selection(browse
                      ".postMessage({type:'streamlit:render',args:{svg:window.svg}},location.origin)")
     browser.wait("document.getElementById('fallback-message').textContent==='Interactive 2D vehicle'")
     browser.command("Network.setBlockedURLs", {"urls": []})
+
+
+def test_comparison_views_camera_link_selection_and_responsive_stack(browser):
+    browser.command("Page.reload")
+    browser.wait("typeof window.vehicle3dDiagnostics==='function' && window.vehicle3dDiagnostics().webgl")
+    browser.command("Emulation.setDeviceMetricsOverride", {
+        "width": 1500, "height": 1100, "deviceScaleFactor": 1, "mobile": False,
+    })
+    browser.evaluate("fetch('/comparison').then(r=>r.json()).then(p=>{window.pair=p;window.payload=p.target;"
+                     "window.extra={source_scene:p.source,comparison_mode:'Side-by-side'};window.sendScene()})")
+    browser.wait("window.vehicleComparisonDiagnostics?.().sideBySide")
+    browser.control("camera", "front")
+    state = browser.evaluate("window.vehicleComparisonDiagnostics()", True)
+    assert state["linked"] and state["source"]["camera"] == state["target"]["camera"]
+    assert state["source"]["target"] == state["target"]["target"]
+    assert state["source"]["triangles"] > 100 and state["target"]["triangles"] > 100
+    browser.control("sync-cameras", False, True)
+    browser.control("target-camera", "top")
+    state = browser.evaluate("window.vehicleComparisonDiagnostics()", True)
+    assert state["source"]["camera"] != state["target"]["camera"]
+    browser.control("sync-cameras", True, True)
+    state = browser.evaluate("window.vehicleComparisonDiagnostics()", True)
+    assert state["source"]["camera"] == state["target"]["camera"]
+    assert browser.evaluate("document.querySelectorAll('[id]').length==="
+                            "new Set([...document.querySelectorAll('[id]')].map(n=>n.id)).size", True)
+    browser.evaluate("document.querySelector('#target-explorer [data-id=\"F0000-brake\"]').click()", True)
+    browser.wait("window.vehicleComparisonDiagnostics().source.selectedId==='F0000-brake' && "
+                 "window.vehicleComparisonDiagnostics().target.selectedId==='F0000-brake'")
+    state = browser.evaluate("window.vehicleComparisonDiagnostics()", True)
+    left = next(n for n in state["source"]["nodes"] if n["id"] == "F0000-brake")
+    right = next(n for n in state["target"]["nodes"] if n["id"] == "F0000-brake")
+    assert left["status"] == "verified" and right["status"] == "failed"
+    assert left["changeState"] == right["changeState"] == "modified" and right["differences"]
+    # A second renderer can render triangles while its CSS is broken; check actual layout, too.
+    assert browser.evaluate("document.getElementById('target-viewport').clientHeight", True) == 500
+    assert browser.evaluate("document.getElementById('target-components').clientHeight", True) <= 185
+    assert browser.evaluate("getComputedStyle(document.getElementById('target-explorer')).backgroundColor",
+                            True) == "rgb(16, 28, 44)"
+    assert browser.evaluate("document.getElementById('target-camera').value === "
+                            "document.getElementById('camera').value", True)
+    destination = Path("artifacts/phase2-browser")
+    destination.mkdir(parents=True, exist_ok=True)
+    browser.control("camera", "iso")
+    screenshot = browser.command("Page.captureScreenshot", {"format": "png"})["data"]
+    (destination / "source-target-desktop.png").write_bytes(base64.b64decode(screenshot))
+    (destination / "comparison-evidence.json").write_text(
+        json.dumps(browser.evaluate("window.vehicleComparisonDiagnostics()", True), indent=2), "utf-8")
+    for mode, field in (("Source", "source"), ("Migrated target", "target"),
+                        ("Difference overlay", "overlay")):
+        browser.evaluate(f"window.extra={{comparison_mode:{json.dumps(mode)}}};"
+                         f"window.payload=window.pair.{field};window.sendScene()")
+        browser.wait("!window.vehicleComparisonDiagnostics().sideBySide")
+        assert browser.snapshot()["overlayEnabled"] is (mode == "Difference overlay")
+        if mode != "Difference overlay":
+            assert not any(node["outlineVisible"] for node in browser.snapshot()["nodes"])
+        assert browser.evaluate("document.querySelectorAll('#comparison-grid canvas').length", True) == 2
+    browser.evaluate("window.payload=window.pair.target;window.extra={source_scene:window.pair.source,"
+                     "comparison_mode:'Side-by-side'};window.sendScene()")
+    browser.wait("window.vehicleComparisonDiagnostics().sideBySide")
+    browser.command("Emulation.setDeviceMetricsOverride", {
+        "width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": True,
+    })
+    browser.wait("document.documentElement.scrollWidth<=390")
+    assert browser.evaluate("getComputedStyle(document.getElementById('comparison-grid'))."
+                            "gridTemplateColumns.split(' ').length", True) == 1
+    assert browser.evaluate("document.getElementById('target-explorer').getBoundingClientRect().top >= "
+                            "document.getElementById('explorer').getBoundingClientRect().bottom", True)
+    screenshot = browser.command("Page.captureScreenshot", {"format": "png"})["data"]
+    (destination / "source-target-mobile.png").write_bytes(base64.b64decode(screenshot))
+    assert not browser.errors

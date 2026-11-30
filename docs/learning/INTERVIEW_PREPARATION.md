@@ -309,3 +309,75 @@ These exercises are proposals for you, not claims you have completed them. Do no
 Sketch the end-to-end record -> scene -> mesh -> selected ID -> inspector flow. Locate the source and tests,
 explain decorative versus modeled entities and verdict versus selection, justify fixed public data and local
 vendor packaging, distinguish local browser evidence from hosted acceptance, and state why later phases need approval.
+
+
+## Phase 2 learning summary — source and target 3D comparison (2026-11-29)
+
+### 1. What we built
+
+Read-only Source, Migrated target, Difference overlay and Side-by-side modes, precise component evidence,
+membership-aware ghost markers, camera linking and responsive stacking. AI-assisted implementation is
+locally verified; no deployment or subsequent phase was started.
+
+### 2. Why we built it
+
+A single vehicle shows a configuration but not what migration changed. Two linked views and exact paths
+make actual differences inspectable without confusing exposure, compatibility and engineering approval.
+
+### 3. How it works step by step
+
+Choose existing sample -> check both packaged provenance hashes -> validate/copy records -> build real
+twins and authoritative differences -> reuse pure assessment paths -> associate evidence with members ->
+send source/target/overlay scenes -> render scoped views -> inspect the selected ID and before/after values.
+
+### 4. Files to study
+
+app/demo_scenarios.py; dashboard/vehicle_comparison.py; dashboard/vehicle_scene.py;
+dashboard/vehicle_3d_workspace.py; dashboard/vehicle_component/{vehicle_bridge.js,vehicle3d.js,vehicle3d.css,
+index.html}; tests/unit/test_vehicle_comparison.py; tests/browser/test_vehicle_3d.py.
+Then trace unchanged app/twin.py, app/what_if.py and app/dependencies.py.
+
+### 5. Important functions and classes
+
+load_vehicle_pair validates input provenance. build_vehicle_comparison produces VehicleComparison and
+ComponentComparison. compare_twins owns difference paths/values; assess supplies deterministic paths.
+createVehicleRenderer(root) isolates each view; applyCamera handles guarded local sync; Python remains
+authoritative for selected IDs and engineering evidence. Scene view_id is a presentation key, not a new twin fingerprint.
+
+### 6. Data flow
+
+Fixed source/target records -> existing twin/assessment functions -> typed comparison and record evidence
+-> Streamlit iframe -> two scoped renderers -> allowlisted selected ID -> Python inspector. Camera changes
+stay in the iframe. No token, API, MongoDB write, approval or proposal application is part of public comparison.
+
+### 7. Concepts to learn first
+
+Read-only copies, typed contracts, variant membership versus record existence, nested difference paths,
+dependency traversal/provenance and bounds, DOM/CSS scoping, camera position/target, reruns and browser evidence.
+
+### 8. Five safe exercises
+
+1. Select revision drift and trace /nodes/F0000-brake/hardware/hardware_revision from compare_twins to the inspector.
+2. Unlink cameras, choose different presets, then relink; explain why this produces no backend request.
+3. In a copied fixture, remove an ECU from variant membership while retaining its global record; explain the ghost marker.
+4. Change a copied mechanical part and matching BOM revision using the existing test fixture; trace assembly exposure provenance.
+5. Run the deep-path truncation test; explain what incomplete exposure means and why it cannot grant approval.
+
+These are proposed learning activities, not claims of user authorship or completed practice. Use copied synthetic data only.
+
+### 9. Interview questions and grounded answers
+
+- **Beginner: What is source versus target?** The source is the expected input configuration; target is the compared migrated configuration. The engine reports exact configuration differences, not physical behavior.
+- **Intermediate: Is a changed version incompatible?** Not necessarily. Tests show a compatible version change still has a real twin difference; engineering findings and exact migration preservation are separate gates.
+- **Architecture: Why an internal proposal?** It adapts a pair into the existing pure assess engine for deterministic dependency evidence. It is never stored, applied or treated as an authenticated reviewer decision.
+- **Debugging: Why did camera re-link fail?** Renderer applyCamera expected position, while diagnostic state exposed camera. The bridge now maps fields explicitly and a browser regression tests unlink/relink.
+- **Debugging: Why can a WebGL test pass while a panel looks broken?** Rendering triangles does not validate scoped CSS. Screenshot review found the target's renamed IDs missed styles; tests now assert target dimensions, bounded lists and background.
+- **Design: Why separate outlines from fill?** Change/potential exposure is not the same as failed verification. Base status remains Python-derived; text/outlines describe the independent delta.
+- **Safety: Does removal mean deleting a database record?** No. Membership can change while the record still exists globally. Public visualization is read-only and cannot publish or approve anything.
+- **Limits: What remains unverified?** Hosted new-renderer delivery/reviewer acceptance, Safari/Firefox, physical mobile devices and broader performance. Public mechanical/scenario expansion, editable what-if and playback remain future work.
+
+### 10. What to explain without Codex
+
+Trace a configuration pair into exact paths and two meshes, distinguish a finding/difference/exposure/approval,
+explain membership ghosts and provenance, show why camera sync is UI-only, locate tests that caught real
+defects, and state which local results do not prove hosted acceptance.

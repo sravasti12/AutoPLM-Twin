@@ -71,3 +71,13 @@ def load_vehicle_baseline(sample_id: str = "synthetic-equivalent") -> list[dict]
     if artifact_hash({"records": records}) != sample.provenance.target_records_sha256:
         raise ValueError("Visual inputs do not match recorded sample provenance")
     return copy.deepcopy(records)
+
+
+def load_vehicle_pair(sample_id: str) -> tuple[list[dict], list[dict]]:
+    """The existing two reviewed samples share the packaged equivalent source; no DB fallback."""
+    sample = load_sample(sample_id).sample
+    source = load_vehicle_baseline("synthetic-equivalent")
+    target = load_vehicle_baseline(sample_id)
+    if artifact_hash({"records": source}) != sample.provenance.source_records_sha256:
+        raise ValueError("Visual source does not match recorded sample provenance")
+    return source, target

@@ -193,3 +193,25 @@ or superseding decision to the earlier record and explain why the design changed
 - **Selected/why:** typed Python scene uses existing verify/vehicle/dependency outputs. Mesh selection returns only allowlisted IDs. Colors/text distinguish modeled checks, failure and missing/unassessed data; cyan selection never changes the domain status.
 - **Trade-offs:** public samples expose no mechanical part records, so the layer is empty. Geometry cannot claim production fit, dynamics or telemetry. Green is not approval.
 - **Rejected/consequences:** no new compatibility rule, database write or review authorization in JavaScript. Later comparison/impact overlays need explicit typed domain results and their own tests/approval.
+
+
+## TD-14 — Read-only source/target adapter reuses the pure assessment engine
+
+**Status:** implemented and locally tested, 2026-11-29 (completion mission Phase 2).
+
+- **Problem:** comparison needs precise twin values, findings and exposure provenance without duplicating domain rules or exposing private records.
+- **Options:** compare values/compatibility in JavaScript; add a new backend engine/API; adapt the existing pure assess/build_twin/compare_twins functions to the fixed synthetic pair.
+- **Selected/why:** typed VehicleComparison/ComponentComparison; bounded detached datasets; an internal deterministic whole-record proposal supplies existing assessment paths, while actual compare_twins provides displayed differences. No persistence or approval is invoked.
+- **Trade-offs:** the internal proposal is adapter input, not a user-submitted or authenticated engineering decision. Some BOM differences remain list-valued at their existing authoritative paths. Both full values and provenance remain inspectable.
+- **Rejected/consequences:** frontend compatibility and anonymous private-DB fallback would violate established boundaries; a second engine is unnecessary. Future scenario editing needs its own approved phase. The current two public artifacts and all engineering fingerprints keep their contracts.
+
+## TD-15 — Two scoped renderers, local camera sync, separate change and verdict channels
+
+**Status:** implemented and real-browser tested, 2026-11-29.
+
+- **Problem:** side-by-side comparison must be responsive, synchronized and truthful about change versus failure.
+- **Options:** two independent Streamlit iframes with Python camera reruns; a rewritten frontend; two scoped existing renderer instances within one iframe.
+- **Selected/why:** optional in-iframe position/target/preset synchronization avoids rerun traffic and feedback loops. Unique target-* DOM IDs, scoped selectors/CSS and at most two reused renderers preserve isolation and resource lifecycle. Narrow displays stack.
+- **Trade-offs:** more careful DOM/CSS scoping is required. Tests caught a camera snapshot/position mismatch and screenshot review caught a second-view CSS defect, so regression assertions cover both. Windows Edge/touch emulation is not all-device acceptance.
+- **Verdict decision:** existing rule status remains mesh fill; change/exposure uses outlines plus text, and removed members are explicit selectable ghosts. A connected graph or amber outline cannot assert incompatibility or approve a change.
+- **Rejected/consequences:** Python camera round-trips add unnecessary reruns; repainting all changes as failures would mislead. New 3D scenarios, AI and playback remain separate gates.

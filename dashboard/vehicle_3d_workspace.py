@@ -5,8 +5,8 @@ from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as components
 
-from app.demo_scenarios import load_vehicle_baseline
-from dashboard.vehicle_scene import build_vehicle_scene
+from app.demo_scenarios import load_vehicle_pair
+from dashboard.vehicle_comparison import build_vehicle_comparison
 
 vehicle_3d = components.declare_component(
     "engineering_vehicle_3d", path=str(Path(__file__).with_name("vehicle_component"))
@@ -17,10 +17,14 @@ def render_public_vehicle(sample_id: str) -> None:
     st.subheader("Interactive 3D Digital Twin Explorer")
     st.caption("Live deterministic checks on packaged synthetic inputs · No database or live AI access")
     try:
-        records = load_vehicle_baseline(sample_id)
-        variants = sorted(row["id"] for row in records if row["kind"] == "variant")
+        source, target = load_vehicle_pair(sample_id)
+        variants = sorted({row["id"] for row in source + target if row["kind"] == "variant"})
         variant = st.selectbox("3D vehicle variant", variants, key="public-3d-variant")
-        scene = build_vehicle_scene(records, variant, synthetic=True)
+        comparison = build_vehicle_comparison(source, target, variant, synthetic=True)
+        mode = st.selectbox("3D comparison view", ["Difference overlay", "Side-by-side", "Source",
+                                                  "Migrated target"], key="public-3d-view")
+        scene = comparison.source if mode == "Source" else comparison.target if mode == "Migrated target" \
+            else comparison.overlay
     except (OSError, ValueError, KeyError, StopIteration):
         st.warning("The synthetic vehicle inputs are unavailable. Recorded evidence remains below.")
         return
@@ -30,9 +34,14 @@ def render_public_vehicle(sample_id: str) -> None:
         st.session_state[key] = next(
             (identifier for identifier in ids if identifier.endswith("-brake")), ids[0]
         )
-    canvas, inspector = st.columns([3, 1.2], gap="medium")
+    if mode == "Side-by-side":
+        canvas, inspector = st.container(), st.container()
+    else:
+        canvas, inspector = st.columns([3, 1.2], gap="medium")
     with canvas:
         click = vehicle_3d(scene=scene.model_dump(mode="json"), selected_id=st.session_state[key],
+                           source_scene=comparison.source.model_dump(mode="json") if mode == "Side-by-side"
+                           else None, comparison_mode=mode,
                            key="public-3d-canvas", default=None)
     if (isinstance(click, dict) and click.get("id") in ids
             and click != st.session_state.get("public-3d-last-event")):
@@ -43,6 +52,7 @@ def render_public_vehicle(sample_id: str) -> None:
         st.markdown("#### Engineering inspector")
         selected = st.selectbox("3D component", ids, key=key)
         node = next(node for node in scene.nodes if node.id == selected)
+        delta = next(item for item in comparison.components if item.record_id == selected)
         st.write(node.name)
         st.caption(f"{node.kind} · {node.status_text}")
         record = node.record or {}
@@ -53,7 +63,25 @@ def render_public_vehicle(sample_id: str) -> None:
                   "Lifecycle": record.get("lifecycle", record.get("release_status", "Unavailable"))})
         with st.expander("Record, relationships and verification evidence"):
             st.json(node.model_dump(mode="json"))
-        st.caption("Comparison, interactive what-if and simulation playback are later-phase work.")
+        st.caption(f"Configuration change: {delta.change_state} | "
+                   f"Source membership: {delta.present_source} | "
+                   f"Target membership: {delta.present_target}")
+        st.json({"source_record": delta.source_record, "target_record": delta.target_record,
+                 "precise_twin_differences": delta.differences})
+        with st.expander("Source/target findings and potential exposure paths"):
+            st.json({"source_findings": delta.source_findings, "target_findings": delta.target_findings,
+                     "impact_paths": delta.impact_paths})
+        st.caption("Interactive what-if editing and simulation playback are later-phase work.")
+    st.write(f"Authoritative twin differences: {len(comparison.differences)}")
+    st.caption(comparison.label)
+    if not comparison.differences:
+        st.info("No source/target twin differences. This is not engineering approval.")
+    if comparison.traversal_truncated:
+        st.warning("Impact traversal reached an existing bound; exposure paths are incomplete.")
+    with st.expander("Comparison fingerprints, all differences and unassessed scope"):
+        st.json({"source_fingerprint": comparison.source.fingerprint,
+                 "target_fingerprint": comparison.target.fingerprint,
+                 "differences": comparison.differences, "unassessed": comparison.unassessed})
     st.caption(scene.label + " Geometry positions are illustrative, not measured coordinates.")
     if not any(node.kind in ("assembly", "mechanical_part") for node in scene.nodes):
         st.caption(

@@ -1997,3 +1997,166 @@ vendor packaging, distinguish local browser evidence from hosted acceptance, and
 - Visually inspected desktop, 390px mobile-emulation and installed Streamlit screenshots. Removed only
   the newly generated, workspace-verified build directory; original uncommitted work remains preserved.
 - No new phase, deployment, commit, push or tag was started. Phase 2 requires explicit approval.
+
+
+## 2026-11-29 — Approved completion mission Phase 2: Source and Target 3D Comparison
+
+User approval followed the Phase 1 completion report. Starting checkpoint: clean main at 6547a86
+(`feat: add interactive 3D digital twin explorer`). This phase does not restart historical migration Phase 2.
+Earlier Phase 0/1 entries remain historical. No Phase 3 editing/scenario expansion/playback/AI work started.
+
+### Implementation and engineering decisions
+
+- Added load_vehicle_pair with source provenance verification; reused both existing synthetic baseline
+  artifacts and catalog entries unchanged. No new public dataset, arbitrary lookup or MongoDB fallback.
+- Added typed VehicleComparison/ComponentComparison and build_vehicle_comparison: detached Dataset
+  validation, unique identities, <=128 records per side; actual build_twin/compare_twins for displayed
+  fingerprints/differences; existing pure assess for direct-change dependency paths/provenance and bounds.
+  The deterministic internal proposal is adapter input only: never persisted, applied or authorized.
+- Added source/target/overlay/paired UI modes, exact before/after records/paths, side-specific findings,
+  membership and exposure inspection. Existing mechanical/BOM structures are supported and tested via
+  the established mechanical fixture; public examples remain only equivalent and revision drift.
+- Added backward-compatible scene change/membership/evidence fields and a separate presentation view_id.
+  Twin SHA-256 contracts are untouched. Removed/added variant members retain selectable ghost markers
+  even when their global records still exist. Unknown data never becomes an invented engineering verdict.
+- Extended the existing iframe to at most two scoped reusable renderers, unique target-* IDs and scoped
+  CSS, local optional camera sync/unlink/relink and shared selection. <=1000px stacks both scenes.
+  Camera movement stays local; it does not invoke Python, FastAPI or an execution endpoint.
+- Change/exposure outlines supplement rather than replace Python verification fill. Incompatibility and
+  missing dependencies come from actual findings; graph exposure remains potential only. Truncation is visible.
+- Preserved single-view controls, legacy SVG, initial module/WebGL fallback, resource disposal, pixel-ratio
+  cap, public/private boundaries and all migration/reviewer safeguards. No engineering/auth/API/DB engine changed.
+- Decisions: TD-14 (reuse pure assessment) and TD-15 (scoped renderers/local sync/separate visual channels).
+
+### Exact files created and modified in Phase 2
+
+- app/demo_scenarios.py — packaged source/target pair loader and source provenance check.
+- dashboard/vehicle_comparison.py (new) — typed read-only comparison adapter and evidence mapping.
+- dashboard/vehicle_scene.py — backward-compatible change/membership/evidence/presentation-key fields.
+- dashboard/vehicle_3d_workspace.py — view modes, paired payload and evidence inspector.
+- dashboard/vehicle_component/index.html — comparison controls/grid/change legend.
+- dashboard/vehicle_component/vehicle_bridge.js — two scoped renderers, shared selection, local sync and fallback.
+- dashboard/vehicle_component/vehicle3d.js — scoped controls, change outlines/ghosts and guarded camera API.
+- dashboard/vehicle_component/vehicle3d.css — both-root styles and responsive comparison layout.
+- tests/unit/test_vehicle_comparison.py (new) — 12 focused cases including parametrized variants.
+- tests/browser/test_vehicle_3d.py — one new paired acceptance case plus preserved five Phase 1 cases.
+- README.md; PROJECT_PROGRESS.md; docs/learning/PROJECT_LEARNING_GUIDE.md;
+  docs/learning/ARCHITECTURE_DEEP_DIVE.md; docs/learning/DEVELOPMENT_LOG.md;
+  docs/learning/TECHNICAL_DECISIONS.md; docs/learning/INTERVIEW_PREPARATION.md.
+- docs/images/phase2-source-target.png; docs/images/phase2-source-target-mobile.png (new synthetic screenshots).
+
+No lock/dependency/vendor versions, original public JSON/hashes, production settings, audit history or
+permissions changed. The existing package discovery/asset globs cover the new module/updated assets.
+Ignored artifacts contain build/test/browser helpers and evidence only; no credentials were included.
+
+### Actual tests, commands and results
+
+Executed using the existing .venv Python; commands below abbreviate that interpreter as python.
+
+1. `python -m pytest tests/unit/test_vehicle_comparison.py tests/unit/test_vehicle_scene.py tests/unit/test_vehicle.py tests/unit/test_public_samples.py tests/unit/test_dashboard.py tests/unit/test_reviewer_login.py tests/unit/test_migration.py tests/unit/test_engineering.py tests/unit/test_mechanical.py tests/unit/test_dependencies.py tests/unit/test_what_if.py tests/unit/test_promotion_authorization.py tests/unit/test_security_boundaries.py -q --tb=short --basetemp=artifacts/phase2-final-regressions -p no:cacheprovider`
+   **313 passed in 24.13s**, with 117 pre-existing mongomock utcnow deprecation warnings.
+2. After adding source-provenance mismatch and traversal-truncation coverage:
+   `python -m pytest tests/unit/test_vehicle_comparison.py tests/unit/test_vehicle_scene.py -q --tb=short --basetemp=artifacts/phase2-final-focused -p no:cacheprovider`
+   **22 passed in 5.57s**. Includes 12 comparison cases and 10 scene cases; overlaps the first run, so do not sum counts.
+3. `$env:AUTOPLM_BROWSER_TESTS='1'; python -m pytest tests/browser/test_vehicle_3d.py -q --tb=short --basetemp=artifacts/phase2-browser-style-fixed -p no:cacheprovider`
+   **6 passed in 5.51s**, actual isolated Windows Edge/WebGL. The new case exercises paired source/target
+   rendering, camera sync/independence/relink, shared selection, Python-derived different statuses, unique
+   DOM IDs, actual second-view CSS dimensions/list bounds, mode reuse and 390px stacked layout. Five
+   earlier cases preserve camera gestures/raycast/touch/selection/layers and WebGL/asset/SVG fallback.
+4. `python -m ruff check app dashboard tests scripts`: passed.
+   `python -m mypy --explicit-package-bases app dashboard scripts`: passed, **43 source files**.
+   `python -m pip check`: no broken requirements.
+5. `python -m pip wheel . --no-deps --wheel-dir artifacts/phase2-dist`: passed, no version/dependency change.
+   Wheel installed with `pip install --no-deps --force-reinstall` into the existing isolated artifact venv.
+   From outside checkout, `python -I -m pytest test_installed_vehicle_3d.py -q --tb=short --basetemp=pytest-installed -p no:cacheprovider`
+   with the browser marker registered: **6 passed in 7.17s**. These are the same six cases, not six additional cases.
+   Installed source/target adapter, modules and local assets load from site-packages. Separate real installed
+   Streamlit smoke evidence is recorded in the final addendum below.
+
+### Bugs encountered and resolved
+
+- Initial camera relink passed diagnostic `{camera,target}` where applyCamera expected `{position,target}`.
+  Explicit mapping fixes relink and initial synchronization; the test reproduces unlink/preset/relink.
+- Initial secondary initialization could emit a default camera before its renderer was assigned; the callback
+  now waits for the secondary instance, preserving the existing camera. Mirrored preset labels stay aligned.
+- Although both scenes rendered triangles, screenshot inspection found target-* IDs missed source-only CSS.
+  Scoped both-root selectors fixed oversized/clipped target content; real-browser layout assertions now catch it.
+- Initial Ruff line lengths and Mypy local inference/ChangeState typing were corrected. No engine rules,
+  expected domain findings or fingerprint contract were weakened to pass tests.
+
+### Limitations, verification boundaries and next gate
+
+Public read-only synthetic comparison only; no new private-job viewer/API, scenario editor, eight-scenario
+catalog, persisted proposal, simulation playback or AI panel. Mechanical/BOM support is fixture-tested but
+not added as a published sample. Geometry remains illustrative, not CAD, fit, telemetry or vehicle dynamics.
+Existing traversal bounds may limit exposure; this is explicit. Some BOM differences are list-valued because
+that is the existing comparator contract. <=128 record inputs are a deliberate small-demo bound.
+
+Windows Edge/WebGL, mocked-service/AppTest and local installed-package evidence are distinct from hosted,
+Safari/Firefox, physical-device, live-model or current real-MongoDB acceptance. No persistence/auth/provider
+logic changed, so no new MongoDB/live-provider run was performed or claimed. Mid-session context loss
+continues to instruct reload; seamless GPU-loss recovery is not claimed.
+
+No deployment, commit, push, tag or historical audit alteration. Next recommended scope, **only after approval**:
+completion mission Phase 3 public isolated what-if scenarios, reusing existing contracts and selecting only
+supported bounded synthetic cases. Do not infer permission to begin it from this Phase 2 approval.
+
+
+### Phase 2 final verification addendum — 2026-11-29
+
+- Clarified the presentation modes: Source/Migrated target show actual present members and base verification
+  fill without change outlines; Difference overlay and paired comparison show change outlines/explicit
+  ghosts. This is a UI visibility choice over Python-derived states, not frontend comparison logic.
+- Added a second Phase 2 browser case using an adapted existing synthetic fixture only (not a new public
+  sample): a removed ECU remains a selectable overlay ghost, is hidden in base target view and is a real
+  present member in source view. Earlier six-case results above are historical intermediate results.
+- Final source browser command:
+  `$env:AUTOPLM_BROWSER_TESTS='1'; python -m pytest tests/browser/test_vehicle_3d.py -q --tb=short --basetemp=artifacts/phase2-browser-ghosts -p no:cacheprovider`
+  **7 passed in 4.95s**. Browser file now has five preserved Phase 1 cases and two Phase 2 cases.
+- Rebuilt/reinstalled the wheel after the final overlay behavior. Outside checkout, the same seven copied
+  cases passed using `python -I -m pytest test_installed_vehicle_3d.py -q --tb=short --basetemp=pytest-installed-ghosts -p no:cacheprovider`
+  with opt-in/registered marker: **7 passed in 6.46s**. Do not count source and installed runs as distinct cases.
+- Real installed Streamlit smoke **passed**: public page without backend/database/reviewer credentials,
+  actual WebGL, canvas selection reflected in the Python selector, and paired-view switching/rendering.
+  Each inspected scene had 11 nodes and 1,380 triangles; first source render in this single smoke run was
+  54.1ms. This is one local measurement, not a performance/FPS benchmark or hosted acceptance claim.
+- Test-helper failures were distinct from application defects: selected values live in input.value rather
+  than innerText; old data-baseweb markup assumptions were wrong; native click/dropdown positioning was
+  unreliable around the fixed page header. Using the actual input value and accessible keyboard navigation
+  completed the smoke without changing application logic. Earlier failed smoke attempts are retained in
+  ignored local evidence; none was claimed as a pass.
+- Final Ruff on app/dashboard/tests/scripts passed; Mypy passed on all **43 source files**; pip check
+  passed. `git diff --check` passed with LF/CRLF informational warnings. Offline validation passed for
+  five learning documents, 44 local links, balanced fences and unchanged original public artifact hashes.
+  This does not claim a rendered Mermaid-diagram verification.
+- Inspected paired desktop and mobile-emulation images; copied only synthetic screenshots. Removed only
+  the newly generated, workspace-verified build directory. Starting Git tree was clean; 19 Phase 2 source,
+  test/documentation/image files remain changed/untracked. No commit, push, deployment, release or tag.
+
+### Manual Phase 2 usage
+
+1. In the existing environment run `python -m streamlit run dashboard/streamlit_app.py`.
+2. Open Public Demonstration; choose the hardware-revision-drift sample and F0000-standard.
+3. Select brake. Inspect source/target hardware_revision, the exact twin path, separate findings and exposure.
+4. Try Source, Migrated target, Difference overlay and Side-by-side; link/unlink cameras and inspect selection.
+5. Narrow the viewport to stack both scenes; inspect equivalent data's no-difference message. Neither view
+   nor no-difference status authorizes migration. No live model/database is needed for this public workflow.
+
+Phase 2 local acceptance is complete. Hosted/physical-device/other-browser gates remain unverified. Stop
+for explicit approval before Phase 3 isolated what-if scenarios. No scenario editor or catalog expansion
+has been implemented.
+
+
+### 2026-11-30 — Phase 2 resumed handover checkpoint
+
+Resumed the completed local Phase 2 work after the user requested continuation. Preserved all 19 pending
+files and prior entries; no Phase 3 work started. The final browser edit retained the original Phase 1
+local-only network assertion in its original mobile/layout case as well as the new ghost case.
+
+The focused browser recheck used `AUTOPLM_BROWSER_TESTS=1` and
+`python -m pytest tests/browser/test_vehicle_3d.py -q -k body --tb=short --basetemp=artifacts/phase2-browser-network-check -p no:cacheprovider`:
+**1 passed, 6 deselected in 2.68s**. This is an existing case rerun, not another distinct test. Final Ruff
+and Mypy checks passed (43 source files); the resumed `git diff --check` passed with informational line-ending
+warnings. Earlier 313/22/7 and installed Streamlit results retain their recorded commands and scope; no
+full-suite, MongoDB, hosted or live-provider rerun is claimed. Local acceptance is complete; request explicit
+Phase 3 approval. Nothing was deployed, committed, pushed or tagged.

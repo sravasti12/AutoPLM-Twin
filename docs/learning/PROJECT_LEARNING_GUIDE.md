@@ -2,7 +2,8 @@
 
 Learning baseline: source `c191032`, inspected 2026-11-29. This is the entry point for learning the actual
 project. Phase 0 and the learning baseline are preserved in the log. **Phase 1 of the 3D mission was
-approved, implemented and locally browser-verified on 2026-11-29**; hosted acceptance remains unverified.
+approved, implemented and locally browser-verified on 2026-11-29**. Phase 2 read-only source/target
+comparison is also implemented and locally tested; hosted acceptance remains unverified.
 
 ## How to use this documentation system
 
@@ -222,7 +223,8 @@ The local MIT-licensed Three.js 0.181.2 modules are pinned with hashes and insta
 Initial WebGL/asset failure restores selectable SVG. Local Windows Edge tests exercised actual rendering,
 camera gestures, raycasting, touch emulation and fallback; installed-package Streamlit also passed.
 No real mobile device, Safari/Firefox, hosted new 3D deployment, live model or current MongoDB run is claimed.
-Side-by-side comparison, interactive what-if editing and simulation playback are later-phase work.
+Phase 2 now adds side-by-side/source/target/overlay comparison. Interactive what-if editing and
+simulation playback remain later-phase work.
 
 ## 13. Deployment: source code versus running services
 
@@ -270,3 +272,39 @@ Learn Python dictionaries/Pydantic -> deterministic hashes -> Streamlit reruns/s
 iframe messages -> Three.js scene/camera/mesh -> raycasting -> WebGL/package/browser tests. Read the
 ten-part Phase 1 summary and five safe exercises in INTERVIEW_PREPARATION.md. This is AI-assisted
 implementation; explanations/exercises are opportunities to learn, not claims you independently wrote it.
+
+
+## Phase 2: understanding source/target comparison (2026-11-29)
+
+A **difference** is a change in recorded configuration; a **finding** is a rule result; **potential exposure**
+is a dependency path that calls for investigation. A compatible software version change can still be a
+real source/target difference. None of these terms grants migration approval.
+
+Read `load_vehicle_pair` in app/demo_scenarios.py, then `build_vehicle_comparison` in
+dashboard/vehicle_comparison.py. The loader proves both packaged sides match the selected sample's
+record provenance. The adapter validates detached records and uses the existing pure `assess` engine
+for change/impact context, without persisting or applying its internal proposal. Actual `build_twin` and
+`compare_twins` results determine scene fingerprints, difference paths and values.
+
+`ComponentComparison` connects the relevant paths/findings to a record. `present_source`/`present_target`
+mean variant membership, not whether a record exists anywhere in the dataset. Removed members remain
+selectable ghosts. Change outlines and verification fill are separate so modified does not mean failed,
+and potentially affected does not mean incompatible.
+
+The Streamlit wrapper passes one or two scene payloads through the existing custom component. Two
+scoped `createVehicleRenderer` instances share camera position/target only when linked. This is local
+JavaScript presentation state; it makes no API call. Python independently validates selected IDs and
+renders source/target records, exact differences, findings and paths. Small screens stack both views.
+
+Study order: Python copies and Pydantic -> existing compare_twins paths -> pure assess/provenance ->
+variant membership -> Streamlit state -> scoped DOM controls -> camera synchronization -> browser tests.
+Public examples remain equivalent/revision-drift only; mechanical coverage uses the existing test fixture.
+Read the Phase 2 ten-part interview/learning summary before attempting the exercises.
+
+
+### Phase 2 final local evidence
+
+Seven browser cases passed in source and installed environments; actual installed Streamlit selection
+and paired-view switching also passed. Source/Target base views hide absent-member ghosts/change
+outlines; overlay/paired modes show the Python-derived changes. See the final dated development-log
+addendum for measured results, helper failures and verification limits. Hosted acceptance remains separate.

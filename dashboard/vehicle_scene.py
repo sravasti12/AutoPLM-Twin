@@ -9,6 +9,8 @@ from app.verification import verify
 from dashboard.vehicle import vehicle_svg, vehicle_view
 
 Status = Literal["verified", "failed", "review", "unavailable"]
+ChangeState = Literal["unchanged", "modified", "added", "removed", "potentially affected",
+                      "unknown/unassessed"]
 
 
 class SceneNode(BaseModel):
@@ -25,6 +27,10 @@ class SceneNode(BaseModel):
     findings: list[dict]
     applicability: list[str]
     electronic_configuration: list[dict]
+    change_state: ChangeState = "unchanged"
+    present_in_view: bool = True
+    differences: list[dict] = Field(default_factory=list)
+    impact_paths: list[dict] = Field(default_factory=list)
 
 
 class VehicleScene(BaseModel):
@@ -37,6 +43,7 @@ class VehicleScene(BaseModel):
     edges: list[dict]
     diagnostics: list[dict]
     fallback_svg: str
+    view_id: str = ""
     label: str = "Illustrative configuration twin; not OEM CAD, vehicle physics or engineering approval."
 
 
@@ -75,6 +82,7 @@ def build_vehicle_scene(records: list[dict], variant_id: str, *, synthetic: bool
             relationships=component["relationships"], findings=relevant,
             applicability=component["applicability"]["original"],
             electronic_configuration=component["electronic_configuration"],
+            change_state=component["state"], impact_paths=component["paths"],
         ))
     identifiers = {node.id for node in nodes}
     edges = [data["edge"].model_dump(mode="json") for *_, data in graph.graph.edges(data=True)
@@ -83,7 +91,8 @@ def build_vehicle_scene(records: list[dict], variant_id: str, *, synthetic: bool
              and data["edge"].source[-1] in identifiers and data["edge"].target[-1] in identifiers]
     assert all(node.record is None or by_id[node.id] == node.record for node in nodes)
     return VehicleScene(
-        synthetic=synthetic, variant_id=variant_id, fingerprint=view["snapshot"]["fingerprint"],
+        synthetic=synthetic, variant_id=variant_id,
+        fingerprint=view["snapshot"].get("fingerprint", "unavailable"),
         nodes=nodes, edges=edges, diagnostics=[issue.model_dump(mode="json") for issue in graph.issues],
         fallback_svg=vehicle_svg(view),
     )

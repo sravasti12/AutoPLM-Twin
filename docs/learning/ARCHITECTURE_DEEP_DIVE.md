@@ -327,3 +327,58 @@ previously inaccurate claim. The final handover must use the then-current source
 The Phase 0 renderer proposal is implemented only to the Phase 1 boundary described above. Original
 audit and dated log entries remain historical. Existing source/target comparisons, what-if and simulation
 engines are reusable but are not connected as new 3D comparison/editing/playback features in this phase.
+
+
+## 13. Phase 2 read-only 3D comparison — actual interfaces
+
+| Path | Purpose, input/output, dependencies and failure handling |
+|---|---|
+| app/demo_scenarios.py | `load_vehicle_pair(sample_id) -> (source, target)` reuses the two fixed typed baselines and verifies source_records_sha256 as well as the existing target/manifest checks. Unknown IDs/integrity mismatches fail closed; no DB fallback. |
+| dashboard/vehicle_comparison.py | `build_vehicle_comparison(source, target, variant_id, synthetic=...) -> VehicleComparison`; validates detached Dataset records, unique identities and <=128 records per side. Unknown variants fail. `ComponentComparison` provides records, membership, state, exact differences, side-specific findings and provenance paths. |
+| Existing pure domain boundary | An internal deterministic EngineeringProposal/RecordChange delta calls `assess` for existing reverse-dependency paths and truncation. No storage/authorization/application is involved. `build_twin`/`compare_twins` directly determine each displayed fingerprint and exact differences; no domain engine is changed. `_difference_ids` associates those authoritative paths with marker IDs, not compatibility conclusions. |
+| dashboard/vehicle_scene.py | Backward-compatible SceneNode change_state/present_in_view/differences/impact_paths defaults; VehicleScene view_id is a separate presentation hash. It invalidates overlay mesh caches without changing the engineering fingerprint. A removed variant has an explicit unavailable fingerprint instead of fabricated data. |
+| dashboard/vehicle_3d_workspace.py | Selects Source/Migrated target/Difference overlay/Side-by-side, shares selected ID and displays original/target records and membership, exact paths, separate findings, exposure and bounds. Uses fixed synthetic inputs only. Private reviewer workflows remain untouched. |
+| vehicle_bridge.js | Creates at most two renderer instances in one iframe; uses unique target-* IDs and scoped data-control names. Shared selection remains ID-allowlisted. Camera position/target/preset forwarding stays in the iframe, guarded against feedback; the sync checkbox supports unlink/relink. Legacy SVG remains supported. |
+| vehicle3d.js / vehicle3d.css / index.html | `createVehicleRenderer(bridge, root)` returns update/resize/state/applyCamera. Each renderer has its own controls/meshes/resources. Change outlines and explicit ghosts supplement existing verification fill. Both roots receive scoped CSS; <=1000px stacks scenes. Selection reruns preserve camera; mode changes reuse instances. |
+
+```mermaid
+flowchart LR
+    Pair[Fixed synthetic source and target plus existing provenance] --> Load[load_vehicle_pair]
+    Load --> Adapter[build_vehicle_comparison]
+    Adapter --> Twin[Existing build_twin and compare_twins]
+    Adapter --> Pure[Existing assess and dependency paths]
+    Twin --> Result[Typed source target overlay and component evidence]
+    Pure --> Result
+    Result --> UI[Public Streamlit wrapper]
+    UI --> Bridge[One iframe with allowlisted selection]
+    Bridge --> Source[Scoped source renderer]
+    Bridge --> Target[Scoped target renderer]
+    Source <-->|Optional local camera position and target| Target
+    Bridge -->|Selected ID| UI
+    UI --> Inspector[Source target records exact values findings and provenance]
+```
+
+A ghost means absent from that variant, not necessarily deleted globally. Missing references retain
+unknown/unavailable status. Mechanical/BOM diff mapping uses existing product_structure paths and impact
+provenance; no physical fit or compatibility is inferred from links. Existing traversal bounds (20 depth,
+1000 entities) remain unchanged, and their truncated flag is surfaced. The adapter bounds records at 128;
+it is not an arbitrary-fleet rendering service. Invalid schemas, duplicate IDs or unknown variants fail closed.
+
+Tests: test_vehicle_comparison.py reuses test_mechanical's existing fixture, verifies immutable inputs,
+authoritative hashes/paths, valid/incompatible software, membership additions/removals, ghosts, dangling
+references, mechanical/BOM exposure, variant isolation, bad source provenance, traversal bounds and AppTest
+view switching without HTTP. test_vehicle_3d.py preserves five Phase 1 browser cases and adds actual paired
+scenes, sync/unlink/relink, unique IDs, selection, real CSS/layout, mode reuse and 390px stacking.
+
+The API, reviewer authentication, MongoDB persistence/roles, twin serialization/fingerprints, domain
+verification, migration/publication gates and original public artifact hashes are unchanged. No new API
+or private job selection is introduced. Public scenario editing/expansion, playback and AI integration into
+the 3D workspace remain later-phase work. Local tests do not establish hosted or physical-device acceptance.
+
+
+### Phase 2 final local evidence
+
+Seven browser cases passed in source and installed environments; actual installed Streamlit selection
+and paired-view switching also passed. Source/Target base views hide absent-member ghosts/change
+outlines; overlay/paired modes show the Python-derived changes. See the final dated development-log
+addendum for measured results, helper failures and verification limits. Hosted acceptance remains separate.
