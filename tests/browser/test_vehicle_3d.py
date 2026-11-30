@@ -18,6 +18,8 @@ import pytest
 from websockets.sync.client import connect
 
 from app.demo_scenarios import load_vehicle_baseline, load_vehicle_pair
+from app.scenario_explorer import SCENARIOS, run_scenario
+from dashboard.scenario_workspace import apply_recorded_runtime
 from dashboard.vehicle_comparison import build_vehicle_comparison
 from dashboard.vehicle_scene import build_vehicle_scene
 
@@ -109,6 +111,13 @@ def browser(tmp_path_factory):
     variant["software_configuration"].pop("F0000-brake")
     removed = build_vehicle_comparison(original, removed_records, variant["id"],
                                        synthetic=True).model_dump(mode="json")
+    scenarios = {}
+    for definition in SCENARIOS:
+        result = run_scenario(definition.scenario_id)
+        views = build_vehicle_comparison(result.baseline.documents(), result.candidate.documents(),
+                                          "F0000-standard", synthetic=True)
+        apply_recorded_runtime(views, result)
+        scenarios[definition.scenario_id] = views.model_dump(mode="json")
     harness = """<!doctype html><html><head>
       <meta name="viewport" content="width=device-width,initial-scale=1">
       </head><body style="margin:0"><iframe id="frame" title="Vehicle test"
@@ -133,6 +142,9 @@ def browser(tmp_path_factory):
                 content, mime = json.dumps(comparison).encode(), "application/json"
             elif path == "/removed":
                 content, mime = json.dumps(removed).encode(), "application/json"
+            elif path.startswith("/scenario/") and path.removeprefix("/scenario/") in scenarios:
+                content = json.dumps(scenarios[path.removeprefix("/scenario/")]).encode()
+                mime = "application/json"
             elif path.startswith("/component/"):
                 candidate = (assets / path.removeprefix("/component/")).resolve()
                 if not candidate.is_relative_to(assets) or not candidate.is_file():
@@ -424,4 +436,38 @@ def test_comparison_views_camera_link_selection_and_responsive_stack(browser):
                             "document.getElementById('explorer').getBoundingClientRect().bottom", True)
     screenshot = browser.command("Page.captureScreenshot", {"format": "png"})["data"]
     (destination / "source-target-mobile.png").write_bytes(base64.b64decode(screenshot))
+    assert not browser.errors
+
+
+@pytest.mark.parametrize("identifier", [item.scenario_id for item in SCENARIOS])
+def test_synthetic_scenario_results_drive_actual_webgl_overlays(browser, identifier):
+    browser.command("Emulation.setDeviceMetricsOverride", {
+        "width": 1280, "height": 1100, "deviceScaleFactor": 1, "mobile": False,
+    })
+    browser.evaluate(f"fetch('/scenario/{identifier}').then(r=>r.json()).then(p=>{{window.scenario=p;"
+                     f"window.scenarioId={json.dumps(identifier)};"
+                     "window.payload=p.overlay;window.extra={comparison_mode:'Difference overlay'};"
+                     "window.selected='F0000-brake';window.sendScene()})")
+    browser.wait(f"window.parent.scenarioId==={json.dumps(identifier)} && "
+                 "!window.vehicleComparisonDiagnostics().sideBySide && "
+                 "window.vehicle3dDiagnostics().viewId===window.parent.scenario.overlay.view_id")
+    state = browser.snapshot()
+    assert state["webgl"] and state["triangles"] > 100
+    if identifier == "mechanical-change":
+        marker = next(n for n in state["nodes"] if n["id"] == "M-MOUNT")
+        assert marker["changeState"] == "modified" and marker["outlineVisible"]
+        browser.control("layer", "mechanical")
+        assert {n["id"] for n in browser.snapshot()["nodes"] if n["visible"]} == {
+            "M-MOUNT", "M-FRONT", "M-CHASSIS"}
+        browser.evaluate("document.querySelector('[data-id=\"M-MOUNT\"]').click()", True)
+        assert browser.snapshot()["selectedId"] == "M-MOUNT"
+        browser.control("layer", "overview")
+    if identifier == "runtime-sensor":
+        assert next(n for n in state["nodes"] if n["id"] == "F0000-speed_sensor")["status"] == "failed"
+        assert next(n for n in state["nodes"] if n["id"] == "F0000-gateway")["status"] == "review"
+    if identifier in ("mechanical-change", "runtime-sensor"):
+        destination = Path("artifacts/phase3-browser")
+        destination.mkdir(parents=True, exist_ok=True)
+        screenshot = browser.command("Page.captureScreenshot", {"format": "png"})["data"]
+        (destination / f"{identifier}.png").write_bytes(base64.b64decode(screenshot))
     assert not browser.errors

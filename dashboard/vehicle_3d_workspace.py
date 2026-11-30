@@ -6,6 +6,11 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from app.demo_scenarios import load_vehicle_pair
+from dashboard.scenario_workspace import (
+    apply_recorded_runtime,
+    render_scenario_controls,
+    render_scenario_evidence,
+)
 from dashboard.vehicle_comparison import build_vehicle_comparison
 
 vehicle_3d = components.declare_component(
@@ -17,12 +22,25 @@ def render_public_vehicle(sample_id: str) -> None:
     st.subheader("Interactive 3D Digital Twin Explorer")
     st.caption("Live deterministic checks on packaged synthetic inputs · No database or live AI access")
     try:
-        source, target = load_vehicle_pair(sample_id)
+        context = st.selectbox("Engineering view",
+                               ["Recorded migration comparison", "Isolated what-if scenarios"],
+                               key="public-3d-context")
+        result = render_scenario_controls() if context == "Isolated what-if scenarios" else None
+        source, target = ((result.baseline.documents(), result.candidate.documents()) if result
+                          else load_vehicle_pair(sample_id))
         variants = sorted({row["id"] for row in source + target if row["kind"] == "variant"})
         variant = st.selectbox("3D vehicle variant", variants, key="public-3d-variant")
         comparison = build_vehicle_comparison(source, target, variant, synthetic=True)
+        if result:
+            apply_recorded_runtime(comparison, result)
+            if result.runtime and variant != result.runtime_variant:
+                st.warning(f"Recorded behavior exists only for {result.runtime_variant}; "
+                           "runtime for this selected variant is unassessed.")
         mode = st.selectbox("3D comparison view", ["Difference overlay", "Side-by-side", "Source",
                                                   "Migrated target"], key="public-3d-view")
+        if result and result.runtime and mode in ("Source", "Migrated target"):
+            st.caption("Recorded runtime coloring appears in Difference overlay or Side-by-side. "
+                       "Base views retain configuration status.")
         scene = comparison.source if mode == "Source" else comparison.target if mode == "Migrated target" \
             else comparison.overlay
     except (OSError, ValueError, KeyError, StopIteration):
@@ -71,11 +89,12 @@ def render_public_vehicle(sample_id: str) -> None:
         with st.expander("Source/target findings and potential exposure paths"):
             st.json({"source_findings": delta.source_findings, "target_findings": delta.target_findings,
                      "impact_paths": delta.impact_paths})
-        st.caption("Interactive what-if editing and simulation playback are later-phase work.")
+        st.caption("Public scenarios are disposable synthetic assessments. "
+                   "Simulation playback is later-phase work.")
     st.write(f"Authoritative twin differences: {len(comparison.differences)}")
     st.caption(comparison.label)
     if not comparison.differences:
-        st.info("No source/target twin differences. This is not engineering approval.")
+        st.info("No twin differences for the selected variant. This is not engineering approval.")
     if comparison.traversal_truncated:
         st.warning("Impact traversal reached an existing bound; exposure paths are incomplete.")
     with st.expander("Comparison fingerprints, all differences and unassessed scope"):
@@ -83,6 +102,8 @@ def render_public_vehicle(sample_id: str) -> None:
                  "target_fingerprint": comparison.target.fingerprint,
                  "differences": comparison.differences, "unassessed": comparison.unassessed})
     st.caption(scene.label + " Geometry positions are illustrative, not measured coordinates.")
+    if result:
+        render_scenario_evidence(result)
     if not any(node.kind in ("assembly", "mechanical_part") for node in scene.nodes):
         st.caption(
             "No typed mechanical parts/assemblies exist in this sample; "

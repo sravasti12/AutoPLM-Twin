@@ -308,3 +308,44 @@ Seven browser cases passed in source and installed environments; actual installe
 and paired-view switching also passed. Source/Target base views hide absent-member ghosts/change
 outlines; overlay/paired modes show the Python-derived changes. See the final dated development-log
 addendum for measured results, helper failures and verification limits. Hosted acceptance remains separate.
+
+
+## Phase 3: isolated public experiments, not engineering authorization (2026-11-30)
+
+**Implemented and locally tested.** A what-if experiment changes a **copy** of known synthetic data,
+not the original approved dataset. `app/scenario_explorer.py` defines eight typed, versioned scenarios,
+strict allowlisted controls and a `ScenarioResult`. It loads a hashed fixture bundle, copies the selected
+baseline, builds actual `RecordChange`/`EngineeringProposal` input and reuses existing `assess`.
+
+A **baseline digest** detects stale input. **Findings** describe rule failures/unknowns. **Twin differences**
+describe configuration changes. **Impact paths** describe potential exposure, not incompatibility. The
+record-check **migration preview** cannot authorize a real job: source-row reconciliation, staging locks,
+authentication and publication remain outside this public calculator.
+
+The compatible expected-update scenario illustrates a subtle distinction: it keeps the original baseline
+unchanged but explicitly treats the candidate as a hypothetical updated expected release. That is why its
+preview passes; actual target-only changes against an unchanged source still fail. See the regression.
+
+The mechanical baseline is the existing test fixture, packaged separately for production imports—never
+imported from tests at runtime. The runtime scenario uses an existing **recorded** SimPy trace. Live
+deterministic Python recomputes configuration checks; the recorded behavior is replayed evidence only.
+Configuration checks may pass while that trace demonstrates failure. No provider/model is invoked.
+
+`dashboard/scenario_workspace.py` owns controls, pending edits, reset, stale-session checking and evidence
+labels. It overlays final recorded states only on explicitly matched hardware functions. The existing 3D
+wrapper/adapter supplies actual record geometry and inspection. Reset replaces the session's disposable
+result with its original baseline; it never deletes historical records or changes authorization.
+
+Study order: copy versus mutation -> Pydantic/allowlists -> digest/reference policy -> assess/verify/compare
+-> Streamlit callbacks/session state -> configuration versus recorded runtime -> tests and explicit limits.
+Phase 1/2 statements about no scenario editing describe their earlier checkpoints; this Phase 3 section
+supersedes that limitation only for these bounded synthetic controls. Animation/live AI remain later work.
+
+
+### Phase 3 final evidence and trace scope — 2026-12-01
+
+Latest focused suite: 34 passed after adding the explicit F0000-standard trace association/refusal
+regression. Source and installed WebGL suites each passed the same 15 cases. Actual installed Streamlit
+edit/assess/reset/runtime and touring-unassessed acceptance passed. Runtime association requires both
+the exact recorded variant and an explicit matching hardware-function event; shared function names alone
+are insufficient. See DEVELOPMENT_LOG for overlapping run counts, commands and external limits.

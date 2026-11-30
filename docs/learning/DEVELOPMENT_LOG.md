@@ -537,3 +537,216 @@ and Mypy checks passed (43 source files); the resumed `git diff --check` passed 
 warnings. Earlier 313/22/7 and installed Streamlit results retain their recorded commands and scope; no
 full-suite, MongoDB, hosted or live-provider rerun is claimed. Local acceptance is complete; request explicit
 Phase 3 approval. Nothing was deployed, committed, pushed or tagged.
+
+
+## 2026-11-30 — Approved completion mission Phase 3: Interactive What-if Engineering Scenarios
+
+Explicit user approval received. Starting source checkpoint: clean main at 3077383 (Phase 2 comparison).
+This is completion-mission Phase 3, distinct from earlier historical phase numbering. Earlier records are
+preserved. Phase 4 animated playback/live AI and deployment were not authorized or begun.
+
+### Implemented
+
+- Versioned typed eight-case catalog, strict bounded version/revision/BOM controls, detached candidates,
+  typed existing-engine proposals/assessment, input-digest stale checks, reset and independent session state.
+- Existing two archived sample artifacts/hashes remain unchanged. Added a separate hashed typed bundle:
+  exact adaptation of the existing mechanical fixture (17 records) and fixed existing SimPy trace, bound
+  to the electronic baseline digest (13 records). No production import from tests or private DB fallback.
+- Cases: equivalent, compatible expected update, incompatible revision, missing ECU, missing software
+  dependency, mechanical/BOM change, gateway dependency exposure and recorded sensor failure.
+- Actual verify/compare/assess outputs drive preview, findings, differences, exposure and provenance.
+  Compatible expected-release preview explicitly updates its hypothetical reference; original baseline
+  and exact-source migration gates remain unchanged. Preview lists untested row-binding/lock/identity/
+  publication gates and cannot approve/promote anything.
+- Opt-in Streamlit scenario context preserves default archived comparison and private navigation. Pending
+  edits require assessment, reset restores the active baseline, and archived report tabs are labelled separately.
+- Recorded runtime final states overlay only matching hardware functions. No configuration finding,
+  fingerprint, software failure or physical behavior is fabricated. No public simulation execution, LLM,
+  backend request, DB mutation, animation, timeline or autonomous approval was introduced.
+- Additional illustrative marker rows avoid mechanical/context overlap; labels explain non-CAD positions
+  and recorded runtime fill. Existing renderer and Phase 2 comparison are reused, not rebuilt.
+
+### Exact files created/modified
+
+- app/scenario_explorer.py (new).
+- app/public_data/scenario_bundle_v1.json and scenario_manifest_v1.json (new).
+- dashboard/scenario_workspace.py (new).
+- dashboard/public_workspace.py; dashboard/vehicle_3d_workspace.py; dashboard/vehicle_scene.py.
+- dashboard/vehicle_component/index.html; vehicle3d.js; ASSETS.md.
+- scripts/build_public_samples.py.
+- tests/unit/test_scenario_explorer.py (new); tests/browser/test_vehicle_3d.py.
+- README.md; PROJECT_PROGRESS.md; all five docs/learning files (PROJECT_LEARNING_GUIDE.md,
+  ARCHITECTURE_DEEP_DIVE.md, DEVELOPMENT_LOG.md, TECHNICAL_DECISIONS.md, INTERVIEW_PREPARATION.md).
+- docs/images/phase3-mechanical-scenario.png and phase3-runtime-scenario.png (new synthetic screenshots).
+
+No engineering rule, twin serialization, source reconciliation, API/auth/reviewer, persistence/security
+store, MongoDB permissions, dependency lock or vendor-library file changed. Decisions TD-16–18 record
+the bounded public boundary, honest expected-reference preview and recorded-runtime choice. Existing
+package discovery/JSON globs include the new modules/data without adding dependencies.
+
+### Actual commands and verification
+
+Existing .venv interpreter used; command examples abbreviate it as python.
+
+1. `python -m pytest tests/unit/test_scenario_explorer.py -q --tb=short --basetemp=artifacts/phase3-first -p no:cacheprovider`
+   **33 passed in 24.22s**. Includes all eight outcomes, fixture/trace parity, reproducibility, tampering,
+   control validation, reset, stale results, immutability, provenance/paths and AppTest all-scenario/edit/reset/session isolation.
+2. `python -m pytest tests/unit/test_scenario_explorer.py tests/unit/test_vehicle_comparison.py tests/unit/test_vehicle_scene.py tests/unit/test_vehicle.py tests/unit/test_public_samples.py tests/unit/test_dashboard.py tests/unit/test_reviewer_login.py tests/unit/test_migration.py tests/unit/test_engineering.py tests/unit/test_mechanical.py tests/unit/test_dependencies.py tests/unit/test_what_if.py tests/unit/test_promotion_authorization.py tests/unit/test_security_boundaries.py -q --tb=short --basetemp=artifacts/phase3-regressions -p no:cacheprovider`
+   **348 passed in 69.60s**, with 117 pre-existing mongomock utcnow deprecation warnings. The 33 cases are
+   included, not additional. Existing legacy fingerprints, source safety and role/private-route checks remain green.
+3. `$env:AUTOPLM_BROWSER_TESTS='1'; python -m pytest tests/browser/test_vehicle_3d.py -q --tb=short --basetemp=artifacts/phase3-browser-fixed -p no:cacheprovider`
+   **15 passed in 9.13s** in isolated actual Windows Edge/WebGL: seven preserved cases plus eight new
+   scenario payload cases, including mechanical layer/selection and recorded runtime status. Screenshots inspected.
+4. `python -m ruff check app dashboard tests scripts`: passed. `python -m mypy --explicit-package-bases app dashboard scripts`:
+   passed, **45 source files**. `python -m pip check`: no broken requirements.
+5. `python -m pip wheel . --no-deps --wheel-dir artifacts/phase3-dist`: built successfully using declared
+   build requirements. Final wheel includes new data/modules and local assets. Installed-package and real
+   Streamlit acceptance are recorded in the closeout addendum, without guessing pending results.
+
+### Bugs and fixes
+
+- Initial browser run passed seven old cases but eight new readiness checks read parent fixture state as
+  an iframe global. Correct parent access plus actual presentation-key readiness fixed the test harness;
+  no domain logic was changed to make it pass.
+- Strict model/Mypy integration used model_validate for dict-to-Entity conversion and explicit typed UI
+  dictionaries/formatters. Ruff corrected long lines/new-file formatting. No new dependency was added.
+- Reset retains canvas event deduplication while clearing disposable controls/selection, preventing old
+  messages from reapplying stale selection. Pending controls do not silently change displayed results.
+- Runtime view hash excludes its own prior value, making repeated presentation overlays idempotent without
+  changing the engineering fingerprint. Mechanical/context rows avoid overlapping illustrative positions.
+
+### Limits and next step
+
+Fictional small one-fleet data and bounded controls only; no arbitrary product authoring/private data lookup.
+Mechanical records are markers, not CAD/physical-fit/strength models. Runtime is one bounded prerecorded
+zero-latency fictional SimPy case, not public live execution, validated physics or telemetry. No event
+animation/playback or live AI is implemented in this phase. Deterministic verifier guidance is labelled;
+the empty remediation list is not proof of engineering approval.
+
+Record preview is deliberately incomplete; real job source-row, staging, identity, audit/publication gates
+remain mandatory. Public scenario calculations do not establish load/stress, hosted Auth0, physical mobile,
+Safari/Firefox, real MongoDB or live LLM acceptance. Persistence/providers were unchanged; those services
+were not rerun. Current graph traversal bounds and stale-session errors remain explicit.
+
+No deployment, commit, push, tag or historical record change. Stop after Phase 3 handover and request
+approval for completion mission Phase 4 animated behavioral simulation driven by actual recorded events.
+
+
+
+## Phase 3 learning summary — isolated public what-if scenarios (2026-11-30)
+
+### 1. What we built
+
+Eight typed synthetic scenario choices, bounded version/revision/BOM controls, assess/reset, actual
+configuration/impact evidence, a limited migration preview and recorded sensor-failure overlay. AI-assisted
+code is locally tested; no live AI, publication, hosted acceptance or Phase 4 playback is claimed.
+
+### 2. Why we built it
+
+Comparison alone shows a difference; a safe experiment helps explain why a proposed configuration passes
+or fails modeled checks and which dependencies need review, without touching approved engineering data.
+
+### 3. How it works step by step
+
+Select a known case -> load/check packaged inputs -> copy baseline -> validate controls -> build whole-record
+proposal -> call existing pure assess -> compute reference-aware record preview -> render Phase 2 views and
+provenance -> optionally overlay recorded hardware states -> reset the disposable result to baseline.
+
+### 4. Files to study
+
+app/scenario_explorer.py; app/public_data/scenario_{bundle,manifest}_v1.json;
+dashboard/scenario_workspace.py; dashboard/vehicle_3d_workspace.py; dashboard/vehicle_scene.py;
+tests/unit/test_scenario_explorer.py; tests/browser/test_vehicle_3d.py. Then trace unchanged app/what_if.py,
+app/verification.py, app/twin.py and the existing tests/unit/test_mechanical.py fixture.
+
+### 5. Important functions and classes
+
+ScenarioDefinition, ScenarioOptions, ScenarioBundle, ScenarioResult, MigrationPreview, RecordedRuntime;
+run_scenario/load_scenario_bundle/check_scenario_baseline; render_scenario_controls/_restore;
+apply_recorded_runtime/render_scenario_evidence. Existing assess/verify/build_twin/compare_twins remain
+engineering authorities; simulate is used only in offline fixture building, not by the public scenario runner.
+
+### 6. Data flow
+
+Versioned synthetic input + allowed controls -> copied candidate and typed proposal -> deterministic findings,
+twins and dependency paths -> ScenarioResult in one Streamlit session -> existing 3D comparison/inspector.
+Recorded events feed a separately labelled final-state overlay. There is no arrow to private database writes.
+
+### 7. Concepts to learn first
+
+Copies/immutability, Pydantic literals and extra-field rejection, baseline digests, source expectations,
+potential exposure versus incompatibility, Streamlit callbacks/session state, recorded versus live execution,
+and unit/mocked/browser/hosted evidence boundaries.
+
+### 8. Five safe exercises
+
+1. Choose compatible update, trace its original twin delta and explain the explicit updated hypothetical reference.
+2. Change a version control without assessing; explain pending state, then assess and inspect the exact value.
+3. Uncheck mechanical BOM alignment and trace the actual MECH_BOM_REVISION finding and assembly paths.
+4. Restore the original baseline and prove candidate records equal baseline without any DB operation.
+5. Inspect the recorded sensor/gateway states; explain why configuration can pass while behavior fails and why no software failure is inferred.
+
+These are proposed activities with copied synthetic data, not claims you completed them or wrote the code independently.
+
+### 9. Interview questions and grounded answers
+
+- **Beginner: What does isolated mean?** Candidate records are copied, validated and kept in a session; the approved baseline and private DB are never modified.
+- **Intermediate: How are edits bounded?** Known scenario IDs, field allowlists and strict Literal/bool options reject unsupported values/identity overrides; no arbitrary record upload or private route exists.
+- **Architecture: Why does compatible update pass?** Its hypothetical expected release is explicitly updated. Original versus proposed still differs, and target-only drift against original source still fails.
+- **Safety: Can the green preview promote a job?** No. It excludes row bindings, locks/digests, identity and publication; approval is explicitly unavailable and existing authenticated gates remain unchanged.
+- **Debugging: Why did browser readiness fail?** Fixture metadata lived on the parent page, while the expression read the iframe global. The test now guards the correct parent and compares the actual presentation hash.
+- **Design: Why a recorded runtime trace?** It reuses actual deterministic SimPy evidence without public execution or invented propagation. This phase shows final states, not animation or vehicle physics.
+- **Testing: What proves this is real?** Pure results/fixture parity and AppTest cover logic/boundaries; actual WebGL cases render all eight payloads. Neither alone establishes hosted/provider/database/mobile-device acceptance.
+
+### 10. What to explain without Codex
+
+Trace one control into a typed proposal and real finding, distinguish original/hypothetical expected source,
+draw the baseline-copy/session/render boundary, explain runtime versus configuration evidence, locate reset
+and stale checks, and state why no public result can approve or publish an engineering change.
+
+
+### 2026-12-01 — Phase 3 final acceptance and handover
+
+- Final review found that identical hardware-function names do not justify applying a standard-variant
+  trace to a touring variant. Added explicit ScenarioResult.runtime_variant association and a guard:
+  the trace applies only to F0000-standard; other variants receive an unassessed warning and no runtime
+  overlay. No domain configuration findings, hashes or private authorizations changed.
+- Latest focused command:
+  `python -m pytest tests/unit/test_scenario_explorer.py -q --tb=short --basetemp=artifacts/phase3-runtime-scope -p no:cacheprovider`
+  **34 passed in 16.92s**. Includes the earlier 33 plus the new cross-variant refusal regression. The
+  earlier **348 passed** run included the original 33; these overlapping runs must not be summed.
+- Final wheel built and installed with no dependency changes into the existing isolated artifact venv.
+  Outside the checkout, `python -I -m pytest test_installed_vehicle_3d.py -q --tb=short --basetemp=pytest-installed-final -p no:cacheprovider`
+  with the opt-in browser marker registered: **15 passed in 9.87s**. These are the same cases as the
+  source **15 passed in 9.13s**, not additional distinct tests. Installed app/dashboard/scenario imports,
+  both new JSON resources, manifest/baseline checks and local vendor hashes were verified.
+- Real installed Streamlit smoke **passed** without backend/database/reviewer credentials: public WebGL
+  selection and paired comparison, scenario selection, R3 mechanical edit/pending state/assessment,
+  baseline reset, recorded runtime coloring, and touring-variant unassessed/no-overlay behavior.
+- Smoke helper failures were expected asynchronous test issues, not silent passes: reset/reselection
+  remounts an iframe and briefly destroys its DevTools context. The helper now guards readiness and
+  retries only the specific missing-context transition. Actual JS errors remain failures. No application
+  logic was weakened to pass. Prior failed helper attempts remain in ignored local evidence.
+- Final Ruff and full scoped Mypy passed (45 source files), pip check reported no broken requirements,
+  and git diff --check passed with informational LF/CRLF warnings. Offline documentation validation
+  checked five learning files, 45 local links and balanced Markdown fences; original public hashes remain
+  unchanged. Mermaid rendering, hosted auth, real MongoDB, live providers and physical devices were not
+  freshly tested. A sandbox read restriction on browser-created images required an approved literal-path
+  copy; docs were not rewritten/re-appended when the initial copy failed.
+- Exact pending inventory: **22 files** listed above (including ASSETS.md and two synthetic screenshots).
+  Removed only the newly generated workspace-verified build directory. Existing code/history is preserved;
+  no deployment, commit, push, release or tag occurred.
+
+### Manual Phase 3 verification
+
+1. Run `python -m streamlit run dashboard/streamlit_app.py`; open Public Demonstration.
+2. Set Engineering view to Isolated what-if scenarios and choose a scenario.
+3. For compatible update, compare the original twin delta with the explicitly updated hypothetical
+   expected source. The passing record preview still cannot approve or promote a job.
+4. For mechanical change, choose R3, assess, inspect the exact part/BOM paths and assembly exposure;
+   uncheck BOM alignment to see the existing rule failure. Restore original baseline to remove the proposal.
+5. For runtime sensor failure, inspect the labelled recorded trace and overlay; select F0000-touring to
+   confirm runtime remains unassessed. No simulation/provider/database operation runs publicly.
+
+Phase 3 local completion and learning documentation are complete. Await explicit approval before Phase 4
+animated behavioral simulation. No play/pause/timeline, live AI or cloud deployment work has begun.

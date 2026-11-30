@@ -382,3 +382,56 @@ Seven browser cases passed in source and installed environments; actual installe
 and paired-view switching also passed. Source/Target base views hide absent-member ghosts/change
 outlines; overlay/paired modes show the Python-derived changes. See the final dated development-log
 addendum for measured results, helper failures and verification limits. Hosted acceptance remains separate.
+
+
+## 14. Phase 3 public scenario branch — implemented interfaces
+
+| Actual path/interface | Purpose, input/output, dependencies and errors |
+|---|---|
+| app/scenario_explorer.py | ScenarioDefinition/ScenarioOptions/ScenarioBundle/RecordedRuntime/MigrationPreview/ScenarioResult. `run_scenario(id, parameters, restore=False, expected_baseline_digest=None)` returns detached typed results; unknown IDs/fields, non-allowlisted values and stale digests fail closed. Existing assess/verify/compare_twin rules remain authoritative. |
+| New public_data/scenario_bundle_v1.json and scenario_manifest_v1.json | Version 1.0.0 synthetic mechanical fixture plus recorded runtime evidence, exact origin paths and baseline digest association. `load_scenario_bundle` checks manifest hash, schemas, identities/bounds, mechanical verification and trace final-state consistency. No private DB fallback. |
+| build_scenario_bundle(Path) | Offline build-only adapter of tests/unit/test_mechanical.py::mechanical_records and existing simulate(ticks=5,fault_at=2). Imported simulate only inside this build function. scripts/build_public_samples.py invokes it alongside unchanged original builders. Reproducibility/fixture parity are tested. |
+| check_scenario_baseline(result) | Reloads trusted packaged input/checksum before displaying stored session results; rejects stale baseline/artifact association. No persistent proposal store exists here. |
+| dashboard/scenario_workspace.py | `render_scenario_controls` selects case/allowlisted fields, makes pending changes explicit, assesses and restores. `_restore` is a before-widget callback that clears only disposable control state; it retains event deduplication so stale canvas clicks are not replayed. `render_scenario_evidence` exposes actual findings/paths/hashes and unchecked gates. |
+| apply_recorded_runtime(comparison,result) | Only overlay nodes with kind hardware and an exact record.function event match receive final recorded states. Configuration findings, source/target scenes, change states and twin fingerprints remain intact. View hash is a separate idempotent presentation key. No runtime compatibility logic/animation is added. |
+| vehicle_3d_workspace.py / public_workspace.py | Default archived comparison remains available without scenario buttons; opt-in scenarios share the same Phase 2 rendering/selection. Archived report tabs are explicitly separate from the active what-if result. |
+| vehicle_scene.py / component JS and HTML | Optional runtime_state, unique illustrative marker rows for added mechanical/context nodes, diagnostics for actual presentation hashes and explicit status labels. No Three.js dependency or engineering serialization change. |
+
+```mermaid
+flowchart LR
+    Catalog[Typed eight-case catalog and bounded controls] --> Run[run_scenario on copied baseline]
+    Bundle[Hashed mechanical fixture and baseline provenance] --> Run
+    Run --> Assess[Existing assess and dependency paths]
+    Run --> Expected[Explicit hypothetical source expectation]
+    Expected --> Preview[Existing verify and twin comparison record-check preview]
+    Assess --> Result[Typed disposable ScenarioResult]
+    Preview --> Result
+    Result --> UI[Streamlit scenario controls and evidence]
+    UI --> Compare[Existing Phase 2 comparison and 3D views]
+    Trace[Packaged existing SimPy trace] --> Runtime[Exact hardware-function final-state overlay]
+    Runtime --> Compare
+    Compare --> Inspector[Actual records findings paths and labels]
+```
+
+Inputs are fixed synthetic baselines (13 electronic, 17 mixed records), not arbitrary uploaded JSON.
+Runtime trace is bounded to 64 events and a fixed model/variant/tick/fault tuple. Existing graph traversal
+bounds apply. Public buttons never call private FastAPI, repository writes, LLMs or simulation execution.
+MigrationPreview explicitly excludes source-row provenance, staging digest/locks, identity and publication;
+passing it is not a migration approval. The selected-variant visualization is narrower than the preview's
+all-variant record checks. Unknown values remain unassessed; no fit/strength/telemetry claim is made.
+
+Tests: test_scenario_explorer.py covers all eight deterministic outcomes, strict controls, copy/session
+isolation, exact fixture/trace parity, tampering, stale association, reset, original versus updated source,
+real engine rules/paths, and runtime/configuration separation. test_vehicle_3d.py adds eight real WebGL
+scenario cases to the existing seven; mechanical layers/selection and actual runtime colors are checked.
+Unit HTTP/simulation guards are mocked boundary checks; browser rendering is actual local WebGL. Hosted,
+live-provider, real MongoDB and physical device acceptance are separate and not inferred from these tests.
+
+
+### Phase 3 final evidence and trace scope — 2026-12-01
+
+Latest focused suite: 34 passed after adding the explicit F0000-standard trace association/refusal
+regression. Source and installed WebGL suites each passed the same 15 cases. Actual installed Streamlit
+edit/assess/reset/runtime and touring-unassessed acceptance passed. Runtime association requires both
+the exact recorded variant and an explicit matching hardware-function event; shared function names alone
+are insufficient. See DEVELOPMENT_LOG for overlapping run counts, commands and external limits.

@@ -381,3 +381,83 @@ These are proposed learning activities, not claims of user authorship or complet
 Trace a configuration pair into exact paths and two meshes, distinguish a finding/difference/exposure/approval,
 explain membership ghosts and provenance, show why camera sync is UI-only, locate tests that caught real
 defects, and state which local results do not prove hosted acceptance.
+
+
+## Phase 3 learning summary — isolated public what-if scenarios (2026-11-30)
+
+### 1. What we built
+
+Eight typed synthetic scenario choices, bounded version/revision/BOM controls, assess/reset, actual
+configuration/impact evidence, a limited migration preview and recorded sensor-failure overlay. AI-assisted
+code is locally tested; no live AI, publication, hosted acceptance or Phase 4 playback is claimed.
+
+### 2. Why we built it
+
+Comparison alone shows a difference; a safe experiment helps explain why a proposed configuration passes
+or fails modeled checks and which dependencies need review, without touching approved engineering data.
+
+### 3. How it works step by step
+
+Select a known case -> load/check packaged inputs -> copy baseline -> validate controls -> build whole-record
+proposal -> call existing pure assess -> compute reference-aware record preview -> render Phase 2 views and
+provenance -> optionally overlay recorded hardware states -> reset the disposable result to baseline.
+
+### 4. Files to study
+
+app/scenario_explorer.py; app/public_data/scenario_{bundle,manifest}_v1.json;
+dashboard/scenario_workspace.py; dashboard/vehicle_3d_workspace.py; dashboard/vehicle_scene.py;
+tests/unit/test_scenario_explorer.py; tests/browser/test_vehicle_3d.py. Then trace unchanged app/what_if.py,
+app/verification.py, app/twin.py and the existing tests/unit/test_mechanical.py fixture.
+
+### 5. Important functions and classes
+
+ScenarioDefinition, ScenarioOptions, ScenarioBundle, ScenarioResult, MigrationPreview, RecordedRuntime;
+run_scenario/load_scenario_bundle/check_scenario_baseline; render_scenario_controls/_restore;
+apply_recorded_runtime/render_scenario_evidence. Existing assess/verify/build_twin/compare_twins remain
+engineering authorities; simulate is used only in offline fixture building, not by the public scenario runner.
+
+### 6. Data flow
+
+Versioned synthetic input + allowed controls -> copied candidate and typed proposal -> deterministic findings,
+twins and dependency paths -> ScenarioResult in one Streamlit session -> existing 3D comparison/inspector.
+Recorded events feed a separately labelled final-state overlay. There is no arrow to private database writes.
+
+### 7. Concepts to learn first
+
+Copies/immutability, Pydantic literals and extra-field rejection, baseline digests, source expectations,
+potential exposure versus incompatibility, Streamlit callbacks/session state, recorded versus live execution,
+and unit/mocked/browser/hosted evidence boundaries.
+
+### 8. Five safe exercises
+
+1. Choose compatible update, trace its original twin delta and explain the explicit updated hypothetical reference.
+2. Change a version control without assessing; explain pending state, then assess and inspect the exact value.
+3. Uncheck mechanical BOM alignment and trace the actual MECH_BOM_REVISION finding and assembly paths.
+4. Restore the original baseline and prove candidate records equal baseline without any DB operation.
+5. Inspect the recorded sensor/gateway states; explain why configuration can pass while behavior fails and why no software failure is inferred.
+
+These are proposed activities with copied synthetic data, not claims you completed them or wrote the code independently.
+
+### 9. Interview questions and grounded answers
+
+- **Beginner: What does isolated mean?** Candidate records are copied, validated and kept in a session; the approved baseline and private DB are never modified.
+- **Intermediate: How are edits bounded?** Known scenario IDs, field allowlists and strict Literal/bool options reject unsupported values/identity overrides; no arbitrary record upload or private route exists.
+- **Architecture: Why does compatible update pass?** Its hypothetical expected release is explicitly updated. Original versus proposed still differs, and target-only drift against original source still fails.
+- **Safety: Can the green preview promote a job?** No. It excludes row bindings, locks/digests, identity and publication; approval is explicitly unavailable and existing authenticated gates remain unchanged.
+- **Debugging: Why did browser readiness fail?** Fixture metadata lived on the parent page, while the expression read the iframe global. The test now guards the correct parent and compares the actual presentation hash.
+- **Design: Why a recorded runtime trace?** It reuses actual deterministic SimPy evidence without public execution or invented propagation. This phase shows final states, not animation or vehicle physics.
+- **Testing: What proves this is real?** Pure results/fixture parity and AppTest cover logic/boundaries; actual WebGL cases render all eight payloads. Neither alone establishes hosted/provider/database/mobile-device acceptance.
+
+### 10. What to explain without Codex
+
+Trace one control into a typed proposal and real finding, distinguish original/hypothetical expected source,
+draw the baseline-copy/session/render boundary, explain runtime versus configuration evidence, locate reset
+and stale checks, and state why no public result can approve or publish an engineering change.
+
+
+### Phase 3 follow-up question — 2026-12-01
+
+**Why does a shared sensor ID not prove touring-variant behavior?** The trace was recorded for
+F0000-standard. Matching functions/hardware do not establish a simulation result for another variant.
+The presentation adapter checks ScenarioResult.runtime_variant and leaves touring unassessed. Trace
+this guard and its regression before explaining runtime evidence in an interview.

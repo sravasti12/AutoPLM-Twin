@@ -8,7 +8,7 @@ from dashboard.vehicle_3d_workspace import render_public_vehicle
 
 def render_public_workspace() -> None:
     st.subheader("Public demonstration")
-    st.caption("Curated synthetic snapshots. Browsing cannot execute or approve engineering operations.")
+    st.caption("Curated synthetic snapshots and disposable what-if copies. No private execution or approval.")
     try:
         catalog = load_catalog()
         entries = {item.sample_id: item for item in catalog.samples}
@@ -23,6 +23,8 @@ def render_public_workspace() -> None:
     st.info(sample.label)
     st.caption(f"Sample: {sample.sample_id} | Version: {sample.version}")
     render_public_vehicle(identifier)
+    st.caption("Archived report tabs below belong to the selected demonstration sample, "
+               "not to an active hypothetical scenario.")
     migration, twin, investigation, provenance = st.tabs(
         ["Migration summary", "Digital twin comparison", "Investigation evidence", "Provenance"]
     )

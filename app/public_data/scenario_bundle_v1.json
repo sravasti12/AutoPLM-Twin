@@ -1,0 +1,592 @@
+{
+  "schema_version": "1.0",
+  "version": "1.0.0",
+  "synthetic": true,
+  "mechanical_origin": "tests/unit/test_mechanical.py::mechanical_records",
+  "electronic_digest": "6cde388009ed0076efda21f524596b94a798b8dcb7c51e1981bff6a36dda8286",
+  "mechanical_baseline": {
+    "synthetic": true,
+    "records": [
+      {
+        "schema_version": "1.0",
+        "id": "F0000-P",
+        "kind": "platform",
+        "electrical_architecture": "fictional-CAN-speed.v1",
+        "supported_functions": [
+          "speed_sensor",
+          "brake",
+          "gateway",
+          "cluster"
+        ],
+        "network_topology": [
+          [
+            "F0000-speed_sensor",
+            "F0000-brake"
+          ],
+          [
+            "F0000-brake",
+            "F0000-gateway"
+          ],
+          [
+            "F0000-gateway",
+            "F0000-cluster"
+          ]
+        ],
+        "interfaces": [
+          "CAN",
+          "speed.v1"
+        ],
+        "revision": "A"
+      },
+      {
+        "schema_version": "1.0",
+        "id": "F0000-ECR",
+        "kind": "change",
+        "affected_parts": [
+          "F0000-speed_sensor",
+          "F0000-brake",
+          "F0000-gateway",
+          "F0000-cluster"
+        ],
+        "old_revision": "A",
+        "new_revision": "B",
+        "approval_status": "approved",
+        "effective_date": "2025-01-01"
+      },
+      {
+        "schema_version": "1.0",
+        "id": "F0000-speed_sensor",
+        "kind": "hardware",
+        "part_number": "SYN-F0000-speed_sensor",
+        "hardware_revision": "B",
+        "supplier": "Fictional Aster",
+        "function": "speed_sensor",
+        "interfaces": [
+          "CAN",
+          "speed.v1"
+        ],
+        "lifecycle": "released",
+        "compatible_software": [
+          "F0000-speed_sensor-sw"
+        ],
+        "platforms": [
+          "F0000-P"
+        ],
+        "mass_kg": 0.245
+      },
+      {
+        "schema_version": "1.0",
+        "id": "F0000-speed_sensor-sw",
+        "kind": "software",
+        "version": "2.10.0",
+        "release_status": "released",
+        "supported_hardware_revisions": [
+          "B"
+        ],
+        "dependencies": [],
+        "required_interfaces": [
+          "CAN",
+          "speed.v1"
+        ],
+        "capabilities": [
+          "speed_sensor"
+        ],
+        "release_date": "2025-02-01",
+        "change_id": "F0000-ECR"
+      },
+      {
+        "schema_version": "1.0",
+        "id": "F0000-brake",
+        "kind": "hardware",
+        "part_number": "SYN-F0000-brake",
+        "hardware_revision": "B",
+        "supplier": "Fictional Boreal",
+        "function": "brake",
+        "interfaces": [
+          "CAN",
+          "speed.v1"
+        ],
+        "lifecycle": "released",
+        "compatible_software": [
+          "F0000-brake-sw"
+        ],
+        "platforms": [
+          "F0000-P"
+        ],
+        "mass_kg": 0.641
+      },
+      {
+        "schema_version": "1.0",
+        "id": "F0000-brake-sw",
+        "kind": "software",
+        "version": "2.10.0",
+        "release_status": "released",
+        "supported_hardware_revisions": [
+          "B"
+        ],
+        "dependencies": [
+          "F0000-gateway-sw"
+        ],
+        "required_interfaces": [
+          "CAN",
+          "speed.v1"
+        ],
+        "capabilities": [
+          "brake"
+        ],
+        "release_date": "2025-02-01",
+        "change_id": "F0000-ECR"
+      },
+      {
+        "schema_version": "1.0",
+        "id": "F0000-gateway",
+        "kind": "hardware",
+        "part_number": "SYN-F0000-gateway",
+        "hardware_revision": "B",
+        "supplier": "Fictional Aster",
+        "function": "gateway",
+        "interfaces": [
+          "CAN",
+          "speed.v1"
+        ],
+        "lifecycle": "released",
+        "compatible_software": [
+          "F0000-gateway-sw"
+        ],
+        "platforms": [
+          "F0000-P"
+        ],
+        "mass_kg": 1.526
+      },
+      {
+        "schema_version": "1.0",
+        "id": "F0000-gateway-sw",
+        "kind": "software",
+        "version": "2.10.0",
+        "release_status": "released",
+        "supported_hardware_revisions": [
+          "B"
+        ],
+        "dependencies": [],
+        "required_interfaces": [
+          "CAN",
+          "speed.v1"
+        ],
+        "capabilities": [
+          "gateway"
+        ],
+        "release_date": "2025-02-01",
+        "change_id": "F0000-ECR"
+      },
+      {
+        "schema_version": "1.0",
+        "id": "F0000-cluster",
+        "kind": "hardware",
+        "part_number": "SYN-F0000-cluster",
+        "hardware_revision": "B",
+        "supplier": "Fictional Aster",
+        "function": "cluster",
+        "interfaces": [
+          "CAN",
+          "speed.v1"
+        ],
+        "lifecycle": "released",
+        "compatible_software": [
+          "F0000-cluster-sw"
+        ],
+        "platforms": [
+          "F0000-P"
+        ],
+        "mass_kg": 1.263
+      },
+      {
+        "schema_version": "1.0",
+        "id": "F0000-cluster-sw",
+        "kind": "software",
+        "version": "2.10.0",
+        "release_status": "released",
+        "supported_hardware_revisions": [
+          "B"
+        ],
+        "dependencies": [],
+        "required_interfaces": [
+          "CAN",
+          "speed.v1"
+        ],
+        "capabilities": [
+          "cluster"
+        ],
+        "release_date": "2025-02-01",
+        "change_id": "F0000-ECR"
+      },
+      {
+        "schema_version": "1.0",
+        "id": "F0000-standard",
+        "kind": "variant",
+        "platform_id": "F0000-P",
+        "trim": "standard",
+        "required_functions": [
+          "speed_sensor",
+          "brake",
+          "gateway",
+          "cluster"
+        ],
+        "installed_ecus": [
+          "F0000-speed_sensor",
+          "F0000-brake",
+          "F0000-gateway",
+          "F0000-cluster"
+        ],
+        "optional_features": [
+          "speed_display"
+        ],
+        "feature_dependencies": {
+          "speed_display": [
+            "cluster",
+            "speed_sensor"
+          ]
+        },
+        "software_configuration": {
+          "F0000-speed_sensor": "F0000-speed_sensor-sw",
+          "F0000-brake": "F0000-brake-sw",
+          "F0000-gateway": "F0000-gateway-sw",
+          "F0000-cluster": "F0000-cluster-sw"
+        },
+        "allowed_platforms": [
+          "F0000-P"
+        ],
+        "mechanical_bom_ids": [
+          "M-BOM"
+        ]
+      },
+      {
+        "schema_version": "1.0",
+        "id": "F0000-touring",
+        "kind": "variant",
+        "platform_id": "F0000-P",
+        "trim": "touring",
+        "required_functions": [
+          "speed_sensor",
+          "brake",
+          "gateway",
+          "cluster"
+        ],
+        "installed_ecus": [
+          "F0000-speed_sensor",
+          "F0000-brake",
+          "F0000-gateway",
+          "F0000-cluster"
+        ],
+        "optional_features": [
+          "speed_display"
+        ],
+        "feature_dependencies": {
+          "speed_display": [
+            "cluster",
+            "speed_sensor"
+          ]
+        },
+        "software_configuration": {
+          "F0000-speed_sensor": "F0000-speed_sensor-sw",
+          "F0000-brake": "F0000-brake-sw",
+          "F0000-gateway": "F0000-gateway-sw",
+          "F0000-cluster": "F0000-cluster-sw"
+        },
+        "allowed_platforms": [
+          "F0000-P"
+        ]
+      },
+      {
+        "schema_version": "1.0",
+        "id": "F0000-BOM",
+        "kind": "bom",
+        "assembly_id": "F0000-assembly",
+        "edges": [
+          {
+            "parent": "F0000-assembly",
+            "child": "F0000-controls",
+            "quantity": 1.0,
+            "revision": "B"
+          },
+          {
+            "parent": "F0000-controls",
+            "child": "F0000-speed_sensor",
+            "quantity": 1.0,
+            "revision": "B"
+          },
+          {
+            "parent": "F0000-controls",
+            "child": "F0000-brake",
+            "quantity": 1.0,
+            "revision": "B"
+          },
+          {
+            "parent": "F0000-controls",
+            "child": "F0000-gateway",
+            "quantity": 1.0,
+            "revision": "B"
+          },
+          {
+            "parent": "F0000-controls",
+            "child": "F0000-cluster",
+            "quantity": 1.0,
+            "revision": "B"
+          }
+        ],
+        "effective_date": "2025-02-01",
+        "lifecycle": "released",
+        "expected_leaf_quantity": 4.0
+      },
+      {
+        "schema_version": "1.0",
+        "id": "M-MOUNT",
+        "kind": "mechanical_part",
+        "part_number": "SYN-MOUNT",
+        "revision": "R1",
+        "lifecycle": "released",
+        "mass_kg": 0.4
+      },
+      {
+        "schema_version": "1.0",
+        "id": "M-CHASSIS",
+        "kind": "assembly",
+        "part_number": "SYN-CHASSIS",
+        "revision": "R1",
+        "lifecycle": "released"
+      },
+      {
+        "schema_version": "1.0",
+        "id": "M-FRONT",
+        "kind": "assembly",
+        "part_number": "SYN-FRONT",
+        "revision": "R1",
+        "lifecycle": "released"
+      },
+      {
+        "schema_version": "1.0",
+        "id": "M-BOM",
+        "kind": "bom",
+        "assembly_id": "M-CHASSIS",
+        "edges": [
+          {
+            "parent": "M-CHASSIS",
+            "child": "M-FRONT",
+            "quantity": 2.0,
+            "revision": "R1"
+          },
+          {
+            "parent": "M-FRONT",
+            "child": "M-MOUNT",
+            "quantity": 3.0,
+            "revision": "R1"
+          }
+        ],
+        "effective_date": "2025-02-01",
+        "lifecycle": "released",
+        "expected_leaf_quantity": 6.0,
+        "domain": "mechanical"
+      }
+    ]
+  },
+  "runtime_origin": "app.twin.simulate(ticks=5, fault_at=2)",
+  "runtime_variant": "F0000-standard",
+  "runtime_baseline_digest": "6cde388009ed0076efda21f524596b94a798b8dcb7c51e1981bff6a36dda8286",
+  "runtime": {
+    "synthetic": true,
+    "model": "fictional-speed-brake-v1",
+    "events": [
+      {
+        "time": 0.0,
+        "component": "speed_sensor",
+        "state": "INITIALIZING",
+        "signal": null
+      },
+      {
+        "time": 0.0,
+        "component": "gateway",
+        "state": "INITIALIZING",
+        "signal": null
+      },
+      {
+        "time": 0.0,
+        "component": "brake",
+        "state": "INITIALIZING",
+        "signal": null
+      },
+      {
+        "time": 0.0,
+        "component": "cluster",
+        "state": "INITIALIZING",
+        "signal": null
+      },
+      {
+        "time": 0.1,
+        "component": "speed_sensor",
+        "state": "READY",
+        "signal": null
+      },
+      {
+        "time": 0.1,
+        "component": "gateway",
+        "state": "READY",
+        "signal": null
+      },
+      {
+        "time": 0.1,
+        "component": "brake",
+        "state": "READY",
+        "signal": null
+      },
+      {
+        "time": 0.1,
+        "component": "cluster",
+        "state": "READY",
+        "signal": null
+      },
+      {
+        "time": 1.1,
+        "component": "speed_sensor",
+        "state": "ACTIVE",
+        "signal": 50.0
+      },
+      {
+        "time": 1.1,
+        "component": "gateway",
+        "state": "ACTIVE",
+        "signal": 50.0
+      },
+      {
+        "time": 1.1,
+        "component": "brake",
+        "state": "ACTIVE",
+        "signal": {
+          "speed_kph": 50,
+          "brake_command": true
+        }
+      },
+      {
+        "time": 1.1,
+        "component": "cluster",
+        "state": "ACTIVE",
+        "signal": 50.0
+      },
+      {
+        "time": 2.1,
+        "component": "speed_sensor",
+        "state": "ACTIVE",
+        "signal": 48.0
+      },
+      {
+        "time": 2.1,
+        "component": "gateway",
+        "state": "ACTIVE",
+        "signal": 48.0
+      },
+      {
+        "time": 2.1,
+        "component": "brake",
+        "state": "ACTIVE",
+        "signal": {
+          "speed_kph": 48,
+          "brake_command": true
+        }
+      },
+      {
+        "time": 2.1,
+        "component": "cluster",
+        "state": "ACTIVE",
+        "signal": 48.0
+      },
+      {
+        "time": 3.1,
+        "component": "speed_sensor",
+        "state": "FAILED",
+        "signal": null
+      },
+      {
+        "time": 3.1,
+        "component": "gateway",
+        "state": "DEGRADED",
+        "signal": null
+      },
+      {
+        "time": 3.1,
+        "component": "brake",
+        "state": "DEGRADED",
+        "signal": {
+          "speed_kph": null,
+          "brake_command": false
+        }
+      },
+      {
+        "time": 3.1,
+        "component": "cluster",
+        "state": "DEGRADED",
+        "signal": null
+      },
+      {
+        "time": 4.1,
+        "component": "speed_sensor",
+        "state": "FAILED",
+        "signal": null
+      },
+      {
+        "time": 4.1,
+        "component": "gateway",
+        "state": "DEGRADED",
+        "signal": null
+      },
+      {
+        "time": 4.1,
+        "component": "brake",
+        "state": "DEGRADED",
+        "signal": {
+          "speed_kph": null,
+          "brake_command": false
+        }
+      },
+      {
+        "time": 4.1,
+        "component": "cluster",
+        "state": "DEGRADED",
+        "signal": null
+      },
+      {
+        "time": 5.1,
+        "component": "speed_sensor",
+        "state": "FAILED",
+        "signal": null
+      },
+      {
+        "time": 5.1,
+        "component": "gateway",
+        "state": "DEGRADED",
+        "signal": null
+      },
+      {
+        "time": 5.1,
+        "component": "brake",
+        "state": "DEGRADED",
+        "signal": {
+          "speed_kph": null,
+          "brake_command": false
+        }
+      },
+      {
+        "time": 5.1,
+        "component": "cluster",
+        "state": "DEGRADED",
+        "signal": null
+      }
+    ],
+    "states": {
+      "speed_sensor": "FAILED",
+      "gateway": "DEGRADED",
+      "brake": "DEGRADED",
+      "cluster": "DEGRADED"
+    },
+    "behavior_passed": false,
+    "ticks": 5,
+    "fault_at": 2
+  }
+}

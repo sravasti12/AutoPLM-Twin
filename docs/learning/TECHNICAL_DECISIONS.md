@@ -215,3 +215,41 @@ or superseding decision to the earlier record and explain why the design changed
 - **Trade-offs:** more careful DOM/CSS scoping is required. Tests caught a camera snapshot/position mismatch and screenshot review caught a second-view CSS defect, so regression assertions cover both. Windows Edge/touch emulation is not all-device acceptance.
 - **Verdict decision:** existing rule status remains mesh fill; change/exposure uses outlines plus text, and removed members are explicit selectable ghosts. A connected graph or amber outline cannot assert incompatibility or approve a change.
 - **Rejected/consequences:** Python camera round-trips add unnecessary reruns; repainting all changes as failures would mislead. New 3D scenarios, AI and playback remain separate gates.
+
+
+## TD-16 — Bounded public scenarios over disposable synthetic copies
+
+**Status:** implemented and locally tested, 2026-11-30.
+
+- **Problem:** demonstrate meaningful what-if changes without public access to engineering databases or approval operations.
+- **Options:** freeform uploads/patches; anonymous private execution endpoints; fixed typed scenarios with allowlisted controls and existing pure assessment.
+- **Selected/why:** eight typed/versioned definitions, strict literal controls, copied packaged baselines, real assess/verify/compare outputs, baseline digest and reset. No HTTP/provider/DB operation is needed.
+- **Trade-offs:** intentionally limited versions/revisions and one-fleet fixtures; no general engineering editor or persistent proposal management. Public CPU calculation is bounded but no new load/stress acceptance is claimed.
+- **Rejected/consequences:** freeform/private routes would expand risk/scope. Only a separate mechanical/trace bundle is added; the original public projections/hashes remain unchanged. Future data/control expansion requires review/versioning.
+
+## TD-17 — Explicit expected-release preview, never a replacement migration gate
+
+**Status:** implemented and locally tested, 2026-11-30.
+
+- **Problem:** a compatible software update can still violate exact source preservation; labelling it automatically approved would be false.
+- **Options:** weaken twin comparison; claim every version delta incompatible; explicitly distinguish hypothetical updated source expectation from original-source migration.
+- **Selected/why:** the compatible scenario uses an explicitly updated hypothetical reference for the record-check preview while original/proposed twins still show the delta. Other scenarios keep original expectation. Existing verification and migration code is untouched.
+- **Trade-offs:** preview is deliberately incomplete: it cannot check source-row bindings, staging locks/digests, authorization, audit/publication or execute promotion. UI exposes those unchecked gates and approval=not_available.
+- **Rejected/consequences:** silent target-drift exemptions and compatibility inferred from version/connectivity would weaken safeguards. Actual engineering approval still requires the existing authenticated workflow.
+
+## TD-18 — Recorded runtime evidence before animated playback
+
+**Status:** implemented locally; playback remains planned Phase 4.
+
+- **Problem:** runtime sensor failure is supported by the existing SimPy model, but anonymous live simulation and invented fault propagation would exceed this phase's safe public boundary.
+- **Options:** execute simulation per public click; invent physics; package a bounded reproducible existing trace and show its final recorded states.
+- **Selected/why:** offline simulate(ticks=5,fault_at=2), manifest and baseline association, typed bounded events, exact hardware-function mapping. No software failure is inferred and no configuration finding/fingerprint is rewritten.
+- **Trade-offs:** one recorded fault/timing example, not real telemetry, physics or a general runtime evaluator. Passing configuration checks and failing recorded behavior are presented separately.
+- **Rejected/consequences:** fabricated animation or treating recorded runtime failure as an unexecuted migration gate would mislead. Phase 4 may animate these actual events after approval; Phase 3 has no play/pause/timeline controls or live LLM.
+
+
+### TD-18 clarification — 2026-12-01
+
+A baseline digest containing multiple variants is insufficient trace applicability. The recorded variant
+is explicitly carried in ScenarioResult; touring remains unassessed even if its hardware IDs/functions
+match standard. A unit regression and actual installed Streamlit acceptance verify this boundary.

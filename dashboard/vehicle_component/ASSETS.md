@@ -33,3 +33,11 @@ the renderer. These choices bound work for this small scene, not arbitrary fleet
 An initial WebGL/module load failure shows the existing selectable, keyboard-accessible SVG. The private
 2D workspace continues to send SVG to the same bridge. Actual hosted/mobile-device acceptance remains
 separate from local Chromium desktop and touch-emulation evidence.
+
+## Phase 3 extension — 2026-11-30
+
+The two archived sample projections above remain unchanged. A separate typed, integrity-checked scenario
+bundle now adapts the existing mechanical fixture (mount/front/chassis/BOM) and a recorded existing SimPy
+trace. Mechanical records use illustrative markers; their coordinates are not CAD placements or physical
+installations. No OEM asset, texture or new vendor dependency was introduced. Runtime overlay colors are
+explicitly labelled recorded behavior, separate from configuration verification. They cannot approve a change.

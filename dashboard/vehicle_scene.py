@@ -31,6 +31,7 @@ class SceneNode(BaseModel):
     present_in_view: bool = True
     differences: list[dict] = Field(default_factory=list)
     impact_paths: list[dict] = Field(default_factory=list)
+    runtime_state: str | None = None
 
 
 class VehicleScene(BaseModel):
@@ -63,7 +64,7 @@ def build_vehicle_scene(records: list[dict], variant_id: str, *, synthetic: bool
                 node["id"] == row["id"] for node in component["electronic_configuration"]
             )), None)
             function = (hardware or {}).get("function")
-        position = slots.get(function or "", (-2.15 + (index % 5) * 1.05, 1.8, 1.2))
+        position = slots.get(function or "", (-2.15 + (index % 5) * 1.05, 1.8 + .35 * (index // 5), 1.2))
         if component["type"] == "software":
             position = (position[0], position[1] + .35, position[2] + .25)
         relevant = [finding for finding in findings if component["id"] in finding["affected_records"]]

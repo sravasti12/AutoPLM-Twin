@@ -136,3 +136,6 @@ if __name__ == "__main__":
     from app.demo_scenarios import build_vehicle_baselines
 
     build_vehicle_baselines(Path(__file__).resolve().parents[1] / "app" / "public_data")
+    from app.scenario_explorer import build_scenario_bundle
+
+    build_scenario_bundle(Path(__file__).resolve().parents[1] / "app" / "public_data")

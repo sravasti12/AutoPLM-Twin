@@ -15,7 +15,7 @@ Learning documentation: [start here](docs/learning/PROJECT_LEARNING_GUIDE.md),
 [technical decisions](docs/learning/TECHNICAL_DECISIONS.md), and
 [interview practice and phase summaries](docs/learning/INTERVIEW_PREPARATION.md).
 These distinguish implemented, mocked, planned and externally unverified work. The approved 3D mission's
-Phases 1 and 2 are now implemented and locally browser-verified; later mission phases still require approval.
+Phases 1–3 are now implemented and locally tested; hosted acceptance and later mission phases remain separate gates.
 
 ## Live demonstration and verification
 
@@ -336,9 +336,9 @@ environment rendered the actual public Streamlit page outside the checkout and s
 Ruff, Mypy across 42 source files and pip check passed. These are not new MongoDB, live-model, hosted,
 Safari/Firefox or physical-mobile-device acceptance results. Exact commands and limits are in the progress log.
 
-Phase 2 subsequently adds read-only source/target 3D comparison below. Interactive public what-if
-editing, simulation playback and an integrated 3D AI panel remain later-phase work. Existing backend
-capabilities are unchanged.
+Phase 2 adds source/target 3D comparison below; Phase 3 subsequently adds bounded public what-if
+scenarios. Simulation playback and an integrated 3D AI panel remain later-phase work. Existing domain
+engines and private authorization are unchanged.
 This phase does not authorize deployment, publication or engineering approvals.
 
 ## Source and Target 3D Comparison — completion mission Phase 2
@@ -376,8 +376,57 @@ pip check passed. The actual installed Streamlit page also passed canvas-to-Pyth
 paired-view switching without a backend. See PROJECT_PROGRESS.md for commands, warnings and limits.
 
 This is public synthetic read-only comparison, not a new private-job API or engineering approval flow.
-No scenario editor/catalog expansion, simulation playback or AI panel is implemented in this phase.
+Phase 2 itself added no scenario editing; Phase 3 adds the bounded synthetic controls below.
+Simulation playback and a 3D AI panel remain unimplemented.
 Hosted deployment, Safari/Firefox and physical mobile-device acceptance remain unverified.
+
+## Public isolated what-if scenarios — completion mission Phase 3
+
+In **Public Demonstration → Engineering view → Isolated what-if scenarios**, explore eight bounded
+synthetic cases without login, backend credentials, MongoDB or live AI:
+
+| Scenario | Actual evidence / expected-source policy |
+|---|---|
+| Equivalent source and target | No configuration changes; original source expectation. |
+| Compatible expected software update | Existing rules evaluate a bounded brake-software version; hypothetical expected release explicitly updates with the candidate. |
+| Incompatible ECU hardware revision | Existing hardware/software, BOM and release checks evaluate revision A or Z. |
+| Missing brake ECU | Existing helper removes its record while retaining references for diagnosis. |
+| Missing software dependency | Removes gateway software referenced by the brake software; actual dependency findings. |
+| Mechanical revision/BOM change | Reuses the established mount/front/chassis fixture; choose R2/R3 and whether to align the BOM reference. |
+| Gateway change and exposure | Changes gateway software version and shows existing reverse-dependency paths/provenance. |
+| Runtime sensor failure | Loads a packaged, deterministic SimPy trace (5 ticks, fault at 2); no public simulation execution. |
+
+Scenario selection assesses its defaults; edit only the offered controls and press **Assess isolated scenario**
+to apply pending edits to a detached candidate. **Restore original baseline** clears the active hypothetical
+change/runtime overlay while retaining the selected baseline. Each session is isolated; no approved record,
+private job, review decision or audit history is modified. Source/target/overlay/paired views reuse Phase 2.
+
+The versioned typed catalog is Python-defined. A separate hashed package artifact holds the existing
+mechanical fixture and recorded trace; the original two public API snapshots and their hashes are unchanged.
+The inspector displays real differences, findings, selected variant membership and potential dependency
+exposure. Artifact provenance, baseline digests, stale-session rejection and explicit traversal limits remain visible.
+
+**Migration validation preview is limited to deterministic record checks.** It uses existing `verify` with
+the stated reference and `compare_twins` across variants. It does not check source-row bindings, staging
+locks/digests, reviewer authorization or publication, and cannot approve/promote anything. A compatible
+expected update passes only because its hypothetical source expectation is updated explicitly; target-only
+drift against the original still fails. Other changed scenarios retain the original expectation.
+
+Runtime colors are **recorded behavior**, separate from configuration findings: a configuration preview
+can pass while the recorded sensor fails and downstream functions degrade. Only hardware functions
+explicitly present in trace events for F0000-standard receive that overlay; other variants remain unassessed. No software failure, physics or compatibility is
+inferred. Playback/animation is Phase 4 work. Verifier remediation is labelled deterministic guidance; no LLM
+is invoked. Archived report tabs below the explorer remain associated with the selected archived sample.
+
+![Synthetic mechanical what-if overlay](docs/images/phase3-mechanical-scenario.png)
+
+Local verification: **348 selected regressions passed**, including the initial 33 scenario tests. After
+adding the recorded-variant guard, **34 focused tests passed**. **15 actual Edge/WebGL tests passed** in
+source and installed-package environments (the same cases), covering all eight scenarios and seven
+preserved Phase 1–2 cases. Actual installed Streamlit editing, assessment, reset, runtime overlay and
+other-variant refusal passed. Ruff, Mypy across **45 source files**, dependency and diff checks passed.
+Exact commands/results are in PROJECT_PROGRESS.md. These are not new real-MongoDB, live-model, hosted
+or physical-mobile-device acceptance results.
 
 ## Agentic Engineering Investigation Backend — Phase 4A
 
