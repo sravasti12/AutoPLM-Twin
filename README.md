@@ -15,7 +15,7 @@ Learning documentation: [start here](docs/learning/PROJECT_LEARNING_GUIDE.md),
 [technical decisions](docs/learning/TECHNICAL_DECISIONS.md), and
 [interview practice and phase summaries](docs/learning/INTERVIEW_PREPARATION.md).
 These distinguish implemented, mocked, planned and externally unverified work. The approved 3D mission's
-Phases 1–3 are now implemented and locally tested; hosted acceptance and later mission phases remain separate gates.
+Phases 1–4 are now implemented and locally tested; hosted acceptance and later mission phases remain separate gates.
 
 ## Live demonstration and verification
 
@@ -337,7 +337,7 @@ Ruff, Mypy across 42 source files and pip check passed. These are not new MongoD
 Safari/Firefox or physical-mobile-device acceptance results. Exact commands and limits are in the progress log.
 
 Phase 2 adds source/target 3D comparison below; Phase 3 subsequently adds bounded public what-if
-scenarios. Simulation playback and an integrated 3D AI panel remain later-phase work. Existing domain
+scenarios. Phase 4 adds recorded behavioral playback below; live AI verification remains later work. Existing domain
 engines and private authorization are unchanged.
 This phase does not authorize deployment, publication or engineering approvals.
 
@@ -377,7 +377,7 @@ paired-view switching without a backend. See PROJECT_PROGRESS.md for commands, w
 
 This is public synthetic read-only comparison, not a new private-job API or engineering approval flow.
 Phase 2 itself added no scenario editing; Phase 3 adds the bounded synthetic controls below.
-Simulation playback and a 3D AI panel remain unimplemented.
+Phase 4 adds recorded playback below; a 3D AI panel remains later work.
 Hosted deployment, Safari/Firefox and physical mobile-device acceptance remain unverified.
 
 ## Public isolated what-if scenarios — completion mission Phase 3
@@ -415,7 +415,7 @@ drift against the original still fails. Other changed scenarios retain the origi
 Runtime colors are **recorded behavior**, separate from configuration findings: a configuration preview
 can pass while the recorded sensor fails and downstream functions degrade. Only hardware functions
 explicitly present in trace events for F0000-standard receive that overlay; other variants remain unassessed. No software failure, physics or compatibility is
-inferred. Playback/animation is Phase 4 work. Verifier remediation is labelled deterministic guidance; no LLM
+inferred. Phase 4 adds time-based recorded playback below. Verifier remediation is labelled deterministic guidance; no LLM
 is invoked. Archived report tabs below the explorer remain associated with the selected archived sample.
 
 ![Synthetic mechanical what-if overlay](docs/images/phase3-mechanical-scenario.png)
@@ -427,6 +427,46 @@ preserved Phase 1–2 cases. Actual installed Streamlit editing, assessment, res
 other-variant refusal passed. Ruff, Mypy across **45 source files**, dependency and diff checks passed.
 Exact commands/results are in PROJECT_PROGRESS.md. These are not new real-MongoDB, live-model, hosted
 or physical-mobile-device acceptance results.
+
+## Recorded behavioral playback — completion mission Phase 4
+
+Open **Public Demonstration → Engineering view → Behavioral playback** and load **normal** or
+**sensor-failure**. Both are packaged recordings of the existing `fictional-speed-brake-v1` SimPy model
+for the exact synthetic F0000-standard baseline. Loading never calls the simulation, a private API,
+MongoDB or an LLM. Public simulation-execution routes remain protected.
+
+Inside the vehicle panel:
+
+- Play, pause, restart, scrub the timeline and select 0.25×/0.5×/1×/2×/4× replay speed.
+- Inspect current model time, recorded state/signal and evidence-linked history; an Inspect action selects
+  the actual engineering record without resetting the same recording's clock/camera on ordinary reruns.
+- See INITIALIZING/READY/ACTIVE/FAILED/DEGRADED only when recorded. Failure outlines remain visible through
+  the decorative body. Software/context records without events explicitly remain runtime-unassessed.
+- Toggle signal-route highlights. Python associates an explicit modeled upstream read only when observed
+  producer/receiver values and timestamps agree; the line is a possible declared topology route, **not a
+  recorded packet path, transport delay or per-hop processing trace**. No signal is highlighted after it
+  becomes unavailable. No compatibility, physical braking or telemetry is inferred from connectivity.
+
+Each recording has 28 events and seven precomputed frames over 0–5.1 model-time units. For sensor failure,
+`fault_at=2` is a tick index; the first recorded FAILED event is at **3.1**, not two physical seconds.
+Browser-local playback chooses existing frames without interpolating engineering states. Animation runs
+only while playing; pause, end, trace changes, leaving playback and page teardown stop its clock.
+Recorded colors do not rewrite configuration findings, twin fingerprints, baselines or approval decisions.
+
+**Synthetic behavioral simulation — not validated vehicle physics or live vehicle telemetry.**
+
+![Recorded sensor-failure playback with state and evidence history](docs/images/phase4-sensor-playback.png)
+
+The recordings use separate versioned JSON/manifest assets; original public sample hashes and Phase 3
+fixtures remain unchanged. The existing SVG fallback and Python event evidence remain available when
+WebGL cannot load, but that fallback does not provide animated 3D playback. Only the recorded variant and
+two fixed cases are supported; no public live simulation or arbitrary uploaded trace editor was added.
+
+Verification: **14 focused tests passed**, included in **363 selected unit/dashboard/security regressions**.
+**17 real Edge/WebGL tests passed** in source and installed-wheel environments (the same cases). The
+installed Streamlit workflow passed load/play/pause/seek/restart/history selection and clean exit alongside
+earlier comparisons/scenarios. Ruff, Mypy across **47 source files** and dependency checks passed. Hosted,
+Safari/Firefox, physical devices, live providers and real MongoDB were not freshly verified in this phase.
 
 ## Agentic Engineering Investigation Backend — Phase 4A
 

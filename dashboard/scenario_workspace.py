@@ -136,6 +136,7 @@ def render_scenario_evidence(result: ScenarioResult) -> None:
             st.json(result.assessment.report)
         if result.runtime:
             st.caption(
-                "Packaged trace: app.twin.simulate(ticks=5, fault_at=2). No playback controls in this phase."
+                "Packaged trace: app.twin.simulate(ticks=5, fault_at=2). "
+                "Choose Behavioral playback for time-based replay."
             )
             st.json(result.runtime.model_dump(mode="json"))

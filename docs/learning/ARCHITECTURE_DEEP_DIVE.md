@@ -435,3 +435,65 @@ regression. Source and installed WebGL suites each passed the same 15 cases. Act
 edit/assess/reset/runtime and touring-unassessed acceptance passed. Runtime association requires both
 the exact recorded variant and an explicit matching hardware-function event; shared function names alone
 are insufficient. See DEVELOPMENT_LOG for overlapping run counts, commands and external limits.
+
+
+## 15. Phase 4 recorded playback — actual components and data flow
+
+| Path/interface | Purpose, inputs/outputs, dependencies, errors and tests |
+|---|---|
+| app/playback.py | TraceData/Recording/PlaybackBundle, PlaybackEvent/SignalEvidence/PlaybackFrame/VehiclePlayback. build_playback_bundle(Path) is offline only; load_playback(normal or sensor-failure) returns detached baseline records and a typed presentation payload. Uses existing simulate only in builder, existing baseline loader/twin/digest and NetworkX for a possible declared topology path. |
+| public_data/playback_bundle_v1.json and playback_manifest_v1.json | Separate version 1.0.0 synthetic normal/failure recordings. Manifest, source baseline digest, exact variant, model, fixed ticks/fault, event ordering/final consistency and unique recording IDs are validated. Unknown identifiers, malformed schemas or mismatched association fail closed; no private DB fallback. |
+| dashboard/playback_workspace.py | render_playback_controls selects a fixed recording and states limitations; render_playback_evidence displays provenance and raw event evidence, including when WebGL fails. No backend/simulation/provider execution button. |
+| dashboard/vehicle_3d_workspace.py | New Behavioral playback context constrains variant to the recording, sends playback JSON with the existing immutable configuration scene and preserves the existing comparison/what-if contexts. Inspector configuration data is explicitly separate from runtime state inside the panel. |
+| vehicle_component/playback.js | createPlaybackController owns a local bounded clock, frame selection, play/pause/restart/seek/speed/status and history. It returns update/pause/refresh/state/dispose. Stable recording/baseline/variant cache key preserves clock on ordinary selection reruns; changed recording resets/pauses. No HTTP, simulation, compatibility or future-state prediction. |
+| vehicle3d.js / vehicle_bridge.js | createVehicleRenderer adds setPlayback; bridge forwards only typed payload in the single-view context. paintPlayback maps provided states to hardware colors/outlines and provided signal network_path to illustrative lines. Unknown/no-event entities say runtime-unassessed. No configuration payload is rewritten. Controller disposal, rAF cancellation, route/marker resource release, visibility pause and context-loss pause bound work. |
+| index.html / vehicle3d.css / ASSETS.md | Scoped accessible controls, timestamp/status, scrollable evidence table and responsive styling; local module/JSON packaging uses existing globs. No external CDN, new dependency, OEM texture or physical geometry animation. |
+
+```mermaid
+flowchart LR
+    Build[Offline existing SimPy model] --> Artifact[Two recorded traces and manifest]
+    Artifact --> Load[load_playback validates identity and baseline]
+    Load --> Frames[Python precomputed frames and evidence IDs]
+    Load --> Paths[Observed model reads plus possible declared routes]
+    Frames --> UI[Public Streamlit playback context]
+    Paths --> UI
+    UI --> Clock[Local browser replay controller]
+    Clock --> Render[Existing Three.js renderer]
+    Clock --> History[Recorded event history and model time]
+    History -->|Allowlisted record ID| Inspector[Python configuration inspector]
+```
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant UI as Streamlit Python
+    participant Loader as Typed playback loader
+    participant Frame as Existing iframe and renderer
+    User->>UI: Select recorded case
+    UI->>Loader: Fixed ID, no live execution
+    Loader-->>UI: Checked baseline, events, frames, evidence
+    UI->>Frame: Same configuration scene plus playback payload
+    User->>Frame: Play, pause, seek or change replay speed
+    Frame->>Frame: Select recorded frame; update state and route presentation
+    User->>Frame: Inspect event record
+    Frame-->>UI: Existing selected ID message
+    UI->>Frame: Rerender same recording and selected ID
+    Frame->>Frame: Preserve clock; refresh selection
+```
+
+Observed signal matching uses the explicit fictional-speed-brake-v1 upstream contract, same timestamp,
+ACTIVE producer/receiver and equal recorded value. A route is derived from declared undirected topology;
+the model does not record packet routing, hop processing or latency. Unsupported reads are unassessed,
+not fabricated. Failed/degraded events retain their own states and do not create signals.
+
+Limits: exactly two recordings, 28 events/seven frames each, <=64 trace events, times <=10, one exact
+recorded variant; public source is the fixed 13-record baseline. No arbitrary trace upload, dynamics,
+live telemetry, public simulation execution, approval or publication. Full page/iframe recreation can reset
+the browser-local replay clock; it is not persisted engineering history. Mid-session GPU recovery still
+requires reload. Tests are local Windows Edge and emulated touch/layout, not all hosted/device coverage.
+
+Relevant tests: test_playback.py covers exact existing model/Phase 3 trace parity, artifact reproduction,
+no future state, event/value/path provenance, actual fault time, no fake post-fault signal, strict failures,
+detached loads and guarded public AppTest. test_vehicle_3d.py adds two playback cases to the existing 15:
+play/pause/end/restart, speed/scrub, history selection without clock reset, actual colors versus config,
+route toggle, clean exit and mobile. Installed-wheel/native Streamlit acceptance is separately logged.

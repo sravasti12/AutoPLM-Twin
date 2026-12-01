@@ -461,3 +461,74 @@ and stale checks, and state why no public result can approve or publish an engin
 F0000-standard. Matching functions/hardware do not establish a simulation result for another variant.
 The presentation adapter checks ScenarioResult.runtime_variant and leaves touring unassessed. Trace
 this guard and its regression before explaining runtime evidence in an interview.
+
+
+## Phase 4 learning summary — recorded behavioral playback (2026-12-01)
+
+### 1. What we built
+
+Normal/fault recorded playback with play/pause/restart, timeline/speed, timestamps/history, record inspection,
+actual hardware state colors/outlines and evidence-bound route highlights. AI-assisted implementation is
+locally tested; no live simulation/provider, deployed acceptance or physical vehicle claim is made.
+
+### 2. Why we built it
+
+Configuration comparison cannot show how recorded synthetic behavior unfolds. Replay makes observed
+initialization, active signals and failure/degradation inspectable without inventing engineering facts.
+
+### 3. How it works step by step
+
+Offline simulate -> typed hashed recordings -> load/check baseline/variant/model -> associate hardware IDs
+-> precompute frames/evidence/routes -> send to iframe -> move browser clock -> select recorded frame ->
+paint states/history -> inspect actual record -> pause/stop/dispose when leaving or ending.
+
+### 4. Files to study
+
+app/playback.py; dashboard/playback_workspace.py; dashboard/vehicle_3d_workspace.py;
+dashboard/vehicle_component/playback.js, vehicle3d.js and vehicle_bridge.js; tests/unit/test_playback.py;
+tests/browser/test_vehicle_3d.py. Trace unchanged app/twin.py::simulate and the two playback JSON resources.
+
+### 5. Important functions and classes
+
+TraceData/Recording/PlaybackBundle, PlaybackEvent/SignalEvidence/PlaybackFrame/VehiclePlayback;
+build_playback_bundle/load_playback; createPlaybackController with advance/seek/play/pause/update/dispose;
+renderer paintPlayback/setPlayback and existing selected-ID bridge. None is an engineering approval interface.
+
+### 6. Data flow
+
+Fixed recording + baseline digest -> actual hardware event identities -> deterministic frames -> Streamlit
+component JSON -> local clock/state/routes/history -> selected ID -> Python inspector. No per-frame
+backend request, MongoDB update, migration change or LLM decision occurs.
+
+### 7. Concepts to learn first
+
+Events versus snapshots, deterministic reducers, sorted timestamps, model time versus wall clock, source
+provenance and hashes, requestAnimationFrame/cancellation, DOM text safety, render/resource lifecycle,
+and configuration evidence versus runtime evidence versus authorization.
+
+### 8. Five safe exercises
+
+1. Seek 1.1 and match its 12 visible history events to the precomputed frame and three supported reads.
+2. Seek failure to 3.1 and trace sensor FAILED/downstream DEGRADED; explain why fault_at=2 is not two seconds.
+3. Inspect a history row, verify Python record selection changes, and confirm the paused clock/camera stay put.
+4. Pause, restart and change speed; explain which state is browser-only and which values are recorded facts.
+5. Trace one cyan route through the declared topology and explain why it is not a measured packet path or compatibility verdict.
+
+These are proposed synthetic-data exercises, not claims of user completion or independent authorship.
+
+### 9. Interview questions and grounded answers
+
+- **Beginner: Does Play run SimPy?** No. The offline builder records existing simulate output; public Play advances a local clock over checked frames.
+- **Intermediate: How do you avoid future/invented state?** Python precomputes latest recorded state/history up to each timestamp; the browser selects the most recent applicable frame without interpolating engineering facts.
+- **Architecture: Why not update Python every frame?** Clock/control motion is presentation state; local rAF avoids redundant server work and keeps authorization/domain logic out of the renderer.
+- **Debugging: Why did a fault-inspection test fail?** Search was intentionally preserved across identical scenes, so the requested record was filtered out. The test now uses search before selecting it; the app's search persistence was not weakened.
+- **Debugging: Why could Restart show an ended label?** Button/status text was updated before seek changed time. Refreshing status after seek keeps the UI consistent with its paused clock.
+- **Design: Why not animate packet travel?** The model records signal values and connectivity, not transport/hop timing. Highlights are explicitly illustrative declared routes backed by observed reads, not fabricated travel traces.
+- **Safety: Can a verified configuration fail in replay?** Yes. The sensor-failure trace has a valid configuration but recorded runtime failure; findings, fingerprints, approval and publication remain unchanged.
+- **Limits: What remains unproven?** Hosted/new-browser/physical-device coverage, real telemetry/physics and live-provider acceptance. No automatic approval, live public simulation or arbitrary trace editor exists.
+
+### 10. What to explain without Codex
+
+Draw recording -> frames -> browser clock -> 3D state/history -> record inspection. Explain integrity and
+variant binding, real versus illustrative signals, pause/disposal, unchanged fingerprints/authorization,
+and why local WebGL success cannot establish vehicle safety or hosted acceptance.

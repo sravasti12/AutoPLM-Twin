@@ -18,6 +18,7 @@ import pytest
 from websockets.sync.client import connect
 
 from app.demo_scenarios import load_vehicle_baseline, load_vehicle_pair
+from app.playback import load_playback
 from app.scenario_explorer import SCENARIOS, run_scenario
 from dashboard.scenario_workspace import apply_recorded_runtime
 from dashboard.vehicle_comparison import build_vehicle_comparison
@@ -118,6 +119,11 @@ def browser(tmp_path_factory):
                                           "F0000-standard", synthetic=True)
         apply_recorded_runtime(views, result)
         scenarios[definition.scenario_id] = views.model_dump(mode="json")
+    playbacks = {}
+    for identifier in ("normal", "sensor-failure"):
+        records, recording = load_playback(identifier)
+        playbacks[identifier] = {"scene": build_vehicle_scene(records, recording.variant_id, synthetic=True)
+                                .model_dump(mode="json"), "playback": recording.model_dump(mode="json")}
     harness = """<!doctype html><html><head>
       <meta name="viewport" content="width=device-width,initial-scale=1">
       </head><body style="margin:0"><iframe id="frame" title="Vehicle test"
@@ -144,6 +150,9 @@ def browser(tmp_path_factory):
                 content, mime = json.dumps(removed).encode(), "application/json"
             elif path.startswith("/scenario/") and path.removeprefix("/scenario/") in scenarios:
                 content = json.dumps(scenarios[path.removeprefix("/scenario/")]).encode()
+                mime = "application/json"
+            elif path.startswith("/playback/") and path.removeprefix("/playback/") in playbacks:
+                content = json.dumps(playbacks[path.removeprefix("/playback/")]).encode()
                 mime = "application/json"
             elif path.startswith("/component/"):
                 candidate = (assets / path.removeprefix("/component/")).resolve()
@@ -266,6 +275,100 @@ def test_body_explosion_layers_expansion_mobile_and_console(browser):
     screenshot = browser.command("Page.captureScreenshot", {"format": "png"})["data"]
     (destination / "vehicle-3d-mobile.png").write_bytes(base64.b64decode(screenshot))
     browser.command("Emulation.setTouchEmulationEnabled", {"enabled": False})
+    assert not browser.errors
+    assert all(urlsplit(url).hostname in ("127.0.0.1", None) for url in browser.requests)
+
+
+def load_recording(browser, identifier):
+    browser.evaluate(f"fetch('/playback/{identifier}').then(r=>r.json()).then(p=>{{window.payload=p.scene;"
+                     "window.extra={comparison_mode:'Behavioral playback',playback:p.playback};"
+                     "window.sendScene()})")
+    browser.wait(f"window.vehicle3dDiagnostics().playback.traceId==={json.dumps(identifier)}")
+
+
+def capture_playback(browser, name):
+    destination = Path("artifacts/phase4-browser")
+    destination.mkdir(parents=True, exist_ok=True)
+    bounds = browser.command("Page.getLayoutMetrics")["cssContentSize"]
+    screenshot = browser.command("Page.captureScreenshot", {"format": "png", "captureBeyondViewport": True,
+        "clip": {"x": 0, "y": 0, "width": bounds["width"], "height": bounds["height"], "scale": 1}})["data"]
+    (destination / name).write_bytes(base64.b64decode(screenshot))
+
+
+def test_playback_clock_controls_evidence_routes_and_selection_persist(browser):
+    browser.command("Emulation.setDeviceMetricsOverride", {
+        "width": 1280, "height": 1100, "deviceScaleFactor": 1, "mobile": False,
+    })
+    load_recording(browser, "normal")
+    state = browser.snapshot()
+    assert state["playback"]["time"] == 0 and state["playback"]["eventCount"] == 4
+    assert not state["playback"]["playing"]
+    browser.control("playback-timeline", "1.1")
+    state = browser.snapshot()
+    assert state["playback"]["eventCount"] == 12 and len(state["signalHighlights"]) == 3
+    assert all(event["state"] == "ACTIVE" for event in state["playback"]["states"].values())
+    browser.evaluate("document.getElementById('playback-history-wrap').open=true", True)
+    assert browser.evaluate("document.querySelectorAll('#playback-history tr').length", True) == 12
+    browser.evaluate("document.querySelector('#playback-history tr:last-child button').click()", True)
+    browser.wait("window.vehicle3dDiagnostics().selectedId==='F0000-cluster'")
+    assert browser.snapshot()["playback"]["time"] == 1.1
+    capture_playback(browser, "normal.png")
+    camera = browser.snapshot()["camera"]
+    browser.evaluate("document.getElementById('playback-restart').click()", True)
+    assert browser.snapshot()["playback"]["time"] == 0 and browser.snapshot()["camera"] == camera
+    assert browser.evaluate("document.getElementById('playback-status').textContent", True) == "Paused"
+    browser.control("playback-speed", "4")
+    browser.evaluate("document.getElementById('playback-play').click()", True)
+    browser.wait("window.vehicle3dDiagnostics().playback.time>0.2")
+    browser.evaluate("document.getElementById('playback-pause').click()", True)
+    paused = browser.snapshot()["playback"]["time"]
+    time.sleep(.15)
+    assert browser.snapshot()["playback"]["time"] == paused
+    assert browser.snapshot()["playback"]["speed"] == 4
+    browser.control("playback-timeline", "5.1")
+    assert browser.snapshot()["playback"]["eventCount"] == 28
+    browser.control("playback-timeline", "4.9")
+    browser.evaluate("document.getElementById('playback-play').click()", True)
+    browser.wait("!window.vehicle3dDiagnostics().playback.playing && "
+                 "window.vehicle3dDiagnostics().playback.time===5.1")
+    assert browser.evaluate("document.getElementById('playback-status').textContent", True) == (
+        "Playback ended")
+    browser.evaluate("document.getElementById('playback-play').click()", True)
+    browser.wait("window.vehicle3dDiagnostics().playback.playing")
+    assert browser.snapshot()["playback"]["time"] < 5.1
+    browser.evaluate("document.getElementById('playback-pause').click()", True)
+
+
+def test_playback_faults_are_recorded_and_hide_on_exit_and_mobile_fits(browser):
+    load_recording(browser, "sensor-failure")
+    assert browser.snapshot()["playback"]["time"] == 0
+    browser.control("playback-timeline", "2.1")
+    assert len(browser.snapshot()["signalHighlights"]) == 3
+    browser.control("playback-timeline", "3.1")
+    state = browser.snapshot()
+    assert state["playback"]["eventCount"] == 20 and not state["signalHighlights"]
+    sensor = next(n for n in state["nodes"] if n["id"] == "F0000-speed_sensor")
+    assert sensor["runtimeState"] == "FAILED" and sensor["fill"] == "#e85b70"
+    assert sensor["status"] == "verified" and sensor["differences"] == 0
+    assert state["playback"]["states"]["F0000-gateway"]["state"] == "DEGRADED"
+    browser.control("search", "speed_sensor")
+    browser.evaluate("document.querySelector('[data-id=\"F0000-speed_sensor\"]').click()", True)
+    browser.wait("window.vehicle3dDiagnostics().selectedId==='F0000-speed_sensor'")
+    capture_playback(browser, "sensor-failure.png")
+    browser.control("playback-routes", False, True)
+    browser.control("playback-timeline", "1.1")
+    assert not browser.snapshot()["signalHighlights"]
+    browser.control("playback-routes", True, True)
+    assert len(browser.snapshot()["signalHighlights"]) == 3
+    browser.command("Emulation.setDeviceMetricsOverride", {
+        "width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": True,
+    })
+    browser.wait("document.documentElement.scrollWidth<=390")
+    capture_playback(browser, "mobile.png")
+    browser.evaluate("document.getElementById('playback-play').click()", True)
+    browser.evaluate("window.extra={comparison_mode:'Difference overlay'};window.sendScene()")
+    browser.wait("!window.vehicle3dDiagnostics().playback.available")
+    assert not browser.snapshot()["playback"]["playing"] and not browser.snapshot()["signalHighlights"]
     assert not browser.errors
     assert all(urlsplit(url).hostname in ("127.0.0.1", None) for url in browser.requests)
 

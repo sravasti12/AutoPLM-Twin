@@ -223,8 +223,8 @@ The local MIT-licensed Three.js 0.181.2 modules are pinned with hashes and insta
 Initial WebGL/asset failure restores selectable SVG. Local Windows Edge tests exercised actual rendering,
 camera gestures, raycasting, touch emulation and fallback; installed-package Streamlit also passed.
 No real mobile device, Safari/Firefox, hosted new 3D deployment, live model or current MongoDB run is claimed.
-Phase 2 now adds side-by-side/source/target/overlay comparison. Interactive what-if editing and
-simulation playback remain later-phase work.
+Phases 2–4 now add comparison, bounded what-if editing and recorded behavioral playback.
+Live-provider verification and broader hosted/device acceptance remain separate later gates.
 
 ## 13. Deployment: source code versus running services
 
@@ -349,3 +349,30 @@ regression. Source and installed WebGL suites each passed the same 15 cases. Act
 edit/assess/reset/runtime and touring-unassessed acceptance passed. Runtime association requires both
 the exact recorded variant and an explicit matching hardware-function event; shared function names alone
 are insufficient. See DEVELOPMENT_LOG for overlapping run counts, commands and external limits.
+
+
+## Phase 4: learning recorded behavior replay (2026-12-01)
+
+**Locally implemented and tested; not a real vehicle simulation.** An **event** says what the synthetic
+model recorded at a time. A **frame** is the latest recorded state of each supported hardware record up
+to that time. **Playback** moves a browser clock over those frames; it does not rerun the model, create
+new engineering facts or change configuration verification.
+
+Start with app/playback.py. The offline builder calls the existing simulate function for normal and fixed
+sensor-failure cases. load_playback checks the manifest/baseline/variant and binds the four model functions
+to actual hardware records. It precomputes frames, event IDs, source pointers and cautiously supported
+signal evidence. The existing mechanical/what-if/public snapshots and fingerprints stay unchanged.
+
+The frontend controller in vehicle_component/playback.js owns time, speed, play/pause/seek and history.
+requestAnimationFrame schedules browser work while playing; it is not a vehicle clock or a model call.
+The renderer paints the selected precomputed frame and declared-route highlights. Geometry itself remains
+illustrative. Inspect sends only the existing allowlisted record ID to Python, while the same recording
+keeps its local clock on ordinary reruns. Selecting a different recording resets/pauses replay.
+
+Recorded FAILED/DEGRADED can coexist with passed configuration checks. No software event is inferred
+from hardware failure. Function names alone cannot authorize cross-variant reuse: only F0000-standard is
+recorded. The signal line is one possible declared network path, not proof of measured routing/latency.
+
+Study order: dictionaries/lists -> event versus snapshot -> integrity hashes -> deterministic reductions ->
+Streamlit/iframe state -> requestAnimationFrame/cancellation -> Three.js presentation -> layered tests.
+The Phase 4 interview summary includes five safe exercises; they are proposals, not completed user work.

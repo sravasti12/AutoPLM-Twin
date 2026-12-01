@@ -6,6 +6,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from app.demo_scenarios import load_vehicle_pair
+from dashboard.playback_workspace import render_playback_controls, render_playback_evidence
 from dashboard.scenario_workspace import (
     apply_recorded_runtime,
     render_scenario_controls,
@@ -23,12 +24,19 @@ def render_public_vehicle(sample_id: str) -> None:
     st.caption("Live deterministic checks on packaged synthetic inputs · No database or live AI access")
     try:
         context = st.selectbox("Engineering view",
-                               ["Recorded migration comparison", "Isolated what-if scenarios"],
+                               ["Recorded migration comparison", "Isolated what-if scenarios",
+                                "Behavioral playback"],
                                key="public-3d-context")
+        playback_pair = render_playback_controls() if context == "Behavioral playback" else None
+        playback = playback_pair[1] if playback_pair else None
         result = render_scenario_controls() if context == "Isolated what-if scenarios" else None
-        source, target = ((result.baseline.documents(), result.candidate.documents()) if result
+        source, target = ((playback_pair[0], playback_pair[0]) if playback_pair else
+                          (result.baseline.documents(), result.candidate.documents()) if result
                           else load_vehicle_pair(sample_id))
-        variants = sorted({row["id"] for row in source + target if row["kind"] == "variant"})
+        variants = ([playback.variant_id] if playback else
+                    sorted({row["id"] for row in source + target if row["kind"] == "variant"}))
+        if st.session_state.get("public-3d-variant") not in variants:
+            st.session_state["public-3d-variant"] = variants[0]
         variant = st.selectbox("3D vehicle variant", variants, key="public-3d-variant")
         comparison = build_vehicle_comparison(source, target, variant, synthetic=True)
         if result:
@@ -36,8 +44,9 @@ def render_public_vehicle(sample_id: str) -> None:
             if result.runtime and variant != result.runtime_variant:
                 st.warning(f"Recorded behavior exists only for {result.runtime_variant}; "
                            "runtime for this selected variant is unassessed.")
-        mode = st.selectbox("3D comparison view", ["Difference overlay", "Side-by-side", "Source",
-                                                  "Migrated target"], key="public-3d-view")
+        mode = "Behavioral playback" if playback else st.selectbox(
+            "3D comparison view", ["Difference overlay", "Side-by-side", "Source", "Migrated target"],
+            key="public-3d-view")
         if result and result.runtime and mode in ("Source", "Migrated target"):
             st.caption("Recorded runtime coloring appears in Difference overlay or Side-by-side. "
                        "Base views retain configuration status.")
@@ -60,6 +69,7 @@ def render_public_vehicle(sample_id: str) -> None:
         click = vehicle_3d(scene=scene.model_dump(mode="json"), selected_id=st.session_state[key],
                            source_scene=comparison.source.model_dump(mode="json") if mode == "Side-by-side"
                            else None, comparison_mode=mode,
+                           playback=playback.model_dump(mode="json") if playback else None,
                            key="public-3d-canvas", default=None)
     if (isinstance(click, dict) and click.get("id") in ids
             and click != st.session_state.get("public-3d-last-event")):
@@ -89,8 +99,8 @@ def render_public_vehicle(sample_id: str) -> None:
         with st.expander("Source/target findings and potential exposure paths"):
             st.json({"source_findings": delta.source_findings, "target_findings": delta.target_findings,
                      "impact_paths": delta.impact_paths})
-        st.caption("Public scenarios are disposable synthetic assessments. "
-                   "Simulation playback is later-phase work.")
+        st.caption("Configuration findings are separate from recorded runtime behavior. "
+                   "Playback is available in the Behavioral playback view.")
     st.write(f"Authoritative twin differences: {len(comparison.differences)}")
     st.caption(comparison.label)
     if not comparison.differences:
@@ -104,6 +114,8 @@ def render_public_vehicle(sample_id: str) -> None:
     st.caption(scene.label + " Geometry positions are illustrative, not measured coordinates.")
     if result:
         render_scenario_evidence(result)
+    if playback:
+        render_playback_evidence(playback)
     if not any(node.kind in ("assembly", "mechanical_part") for node in scene.nodes):
         st.caption(
             "No typed mechanical parts/assemblies exist in this sample; "

@@ -41,3 +41,12 @@ bundle now adapts the existing mechanical fixture (mount/front/chassis/BOM) and 
 trace. Mechanical records use illustrative markers; their coordinates are not CAD placements or physical
 installations. No OEM asset, texture or new vendor dependency was introduced. Runtime overlay colors are
 explicitly labelled recorded behavior, separate from configuration verification. They cannot approve a change.
+
+
+## Phase 4 recorded playback — 2026-12-01
+
+The local playback.js controller and separate playback JSON/manifest add no external vendor/asset dependency.
+Both recordings come from the existing SimPy model over the exact checked synthetic baseline. Frames,
+record/evidence IDs and possible declared topology routes are Python-derived; the UI does not invent
+physics, packet travel timing or software runtime behavior. The new browser loop runs only during replay
+and is canceled on pause/end/exit/teardown. No body/wheel physics animation or OEM/CAD claim is added.

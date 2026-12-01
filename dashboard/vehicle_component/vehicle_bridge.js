@@ -61,6 +61,7 @@
    }
    renderer.update(comparing?latest.source_scene:latest.scene,latest.selected_id,comparing||!['Source','Migrated target'].includes(latest.comparison_mode));
    if(secondary){document.getElementById('target-explorer').hidden=!comparing;if(comparing)secondary.update(latest.scene,latest.selected_id);}
+   renderer.setPlayback(comparing?null:latest.playback||null);
    caption(original,comparing?'Source configuration':latest.comparison_mode||'Configuration twin');
    if(comparing)caption(document.getElementById('target-explorer'),'Migrated target configuration');
    document.getElementById('fallback').hidden=true;original.hidden=false;

@@ -750,3 +750,198 @@ and stale checks, and state why no public result can approve or publish an engin
 
 Phase 3 local completion and learning documentation are complete. Await explicit approval before Phase 4
 animated behavioral simulation. No play/pause/timeline, live AI or cloud deployment work has begun.
+
+
+## 2026-12-01 — Approved completion mission Phase 4: Animated Behavioral Simulation
+
+Explicit approval received after Phase 3. Starting tree clean at ae3490e (interactive what-if scenarios).
+This phase implements recorded behavioral playback only. Phase 5 live LLM verification/deployment was
+not started. All earlier learning/history/audit evidence is preserved.
+
+### Implemented and why
+
+- Versioned typed normal/sensor-failure recordings built offline with the existing simulate model; separate
+  JSON/manifest, baseline/variant/model association, bounded trace schemas, ordered event/final-state checks.
+- PlaybackEvent IDs/source pointers, seven precomputed frames per 28-event recording, exact hardware
+  association and conservative observed-read/declared-route evidence. No software state, per-hop execution,
+  physical latency, braking dynamics or unobserved signal is invented. Unsupported behavior is unassessed.
+- New Behavioral playback public context loads the recording without simulation/backend/DB/provider calls.
+  Only its exact F0000-standard variant is selectable. Original snapshots/Phase 3 artifacts remain unchanged.
+- Browser-local play/pause/restart/scrub/speed/status/time/history. History Inspect selects actual records
+  through the existing allowlisted bridge; same recording reruns retain replay clock/camera. New recording,
+  end, leaving playback, hidden page and teardown pause/cancel animation. No idle replay loop when paused.
+- Runtime state/route presentation is separate from the configuration payload, findings and SHA-256 twin
+  fingerprint. Explicit fault outlines remain visible through decorative geometry. No-event entities are
+  runtime-unassessed. SVG selection and Python raw event evidence remain available if 3D cannot load.
+- Existing camera/what-if/comparison/review workflows remain intact. No engineering/auth/persistence,
+  permission, dependency lock, vendor version or historical audit record changed.
+
+### Exact Phase 4 files created or modified
+
+- app/playback.py (new).
+- app/public_data/playback_bundle_v1.json and playback_manifest_v1.json (new).
+- dashboard/playback_workspace.py (new).
+- dashboard/vehicle_3d_workspace.py; dashboard/scenario_workspace.py (links to new playback view).
+- dashboard/vehicle_component/playback.js (new); vehicle3d.js; vehicle_bridge.js; index.html; vehicle3d.css; ASSETS.md.
+- scripts/build_public_samples.py.
+- tests/unit/test_playback.py (new); tests/browser/test_vehicle_3d.py.
+- README.md; PROJECT_PROGRESS.md; all five docs/learning files (PROJECT_LEARNING_GUIDE.md,
+  ARCHITECTURE_DEEP_DIVE.md, DEVELOPMENT_LOG.md, TECHNICAL_DECISIONS.md, INTERVIEW_PREPARATION.md).
+- docs/images/phase4-normal-playback.png; phase4-sensor-playback.png; phase4-mobile-playback.png (new synthetic images).
+
+Existing package globs include the new modules/JS/JSON; no build framework or dependency added. Ignored
+artifacts hold wheels, browser helpers/profiles/logs and local evidence. No credential/URI/token was printed.
+Decisions TD-19/20 document precomputed replay and evidence versus illustrative route semantics.
+
+### Actual commands/results
+
+Existing .venv Python used, abbreviated as python below.
+
+1. `python -m pytest tests/unit/test_playback.py -q --tb=short --basetemp=artifacts/phase4-first -p no:cacheprovider`
+   **14 passed in 12.52s**. Exact model/Phase 3 trace parity, reproducibility, no future states, actual read/
+   path evidence, real fault time, no fake post-fault signal, tamper/ordering/variant/duplicate failures,
+   detached loads/fingerprint preservation and public AppTest with HTTP/simulation boundary guards.
+2. `python -m pytest tests/unit/test_playback.py tests/unit/test_scenario_explorer.py tests/unit/test_vehicle_comparison.py tests/unit/test_vehicle_scene.py tests/unit/test_vehicle.py tests/unit/test_public_samples.py tests/unit/test_dashboard.py tests/unit/test_reviewer_login.py tests/unit/test_migration.py tests/unit/test_engineering.py tests/unit/test_mechanical.py tests/unit/test_dependencies.py tests/unit/test_what_if.py tests/unit/test_promotion_authorization.py tests/unit/test_security_boundaries.py -q --tb=short --basetemp=artifacts/phase4-regressions -p no:cacheprovider`
+   **363 passed in 73.62s**, including those 14; 117 existing mongomock utcnow deprecation warnings.
+   Do not sum overlapping counts. This is selected unit/dashboard/mock security coverage, not the full suite.
+3. `$env:AUTOPLM_BROWSER_TESTS='1'; python -m pytest tests/browser/test_vehicle_3d.py -q --tb=short --basetemp=artifacts/phase4-browser-complete -p no:cacheprovider`
+   **17 passed in 10.34s**, actual isolated Windows Edge/WebGL: 15 preserved cases plus two playback
+   cases covering clock controls, automatic end, history/selection persistence, fault state/color versus
+   config status, route visibility, mobile width and clean exit. Earlier focused playback run: 2 passed,
+   15 deselected in 7.22s. Browser screenshots were inspected; earlier failed inspection is recorded below.
+4. `python -m ruff check app dashboard tests scripts`: passed. `python -m mypy --explicit-package-bases app dashboard scripts`:
+   passed on **47 source files**. `python -m pip check`: no broken requirements.
+5. `python -m pip wheel . --no-deps --wheel-dir artifacts/phase4-dist` built successfully using existing
+   declared build requirements. Installed via `pip install --no-deps --force-reinstall` into the isolated
+   artifact environment. Outside checkout, `python -I -m pytest test_installed_vehicle_3d_latest.py -q --tb=short --basetemp=pytest-installed -p no:cacheprovider`
+   with opt-in/registered marker: **17 passed in 18.26s**. These are the same cases, not another 17 distinct tests.
+6. Real installed Streamlit smoke passed existing selection/comparison/scenario/edit/reset/variant guard,
+   then normal/fault playback loading, play/pause/seek/restart, history-to-Python selection with preserved
+   paused time, and clean exit without residual playing/highlights. New module/data/local assets loaded
+   from site-packages outside checkout; no backend/database credentials were required.
+
+### Bugs/verification findings and fixes
+
+- Fault-inspection browser test initially selected a record hidden by a deliberately preserved search
+  filter. It now changes the filter before inspection. No app search behavior/domain rule was weakened.
+- End/restart status label was computed before seek updated time; seek now refreshes button/status state
+  afterward. Assertions check Paused and Playback ended, separate from model pass/fail.
+- Screenshot review showed decorative geometry could obscure runtime failures; explicit depth-independent
+  evidence-driven fault outlines improve visibility. Software/context entities retain runtime-unassessed text.
+- New-file Mypy dictionary/model conversion and Literal types, and Ruff line wrapping, were corrected.
+  No production engineering logic was changed to obtain passing tests.
+
+### Limits, preservation and next gate
+
+Two fixed standard-variant recordings only. Public behavior is replay, never live simulation execution.
+Clock is browser-local and may reset on full iframe/page recreation; same recording selection reruns were
+tested. Source route is a possible declared topology path backed by a modeled read, not measured routing,
+transport timing or physical per-hop behavior. No CAD/dynamics/telemetry/physical safety claim.
+
+Source/target records, config findings/fingerprints, reviewer authentication/decisions, migration source
+reconciliation, promotion/publication safeguards and historical audit identities are untouched. No fresh
+MongoDB/live provider tests were required/performed because those systems were unchanged. Windows Edge
+and emulated mobile/layout are not hosted, Safari/Firefox or physical-device acceptance. No stress/FPS or
+seamless GPU-context recovery claim; context loss pauses and requires reload.
+
+README/progress and all five learning files are updated with source-grounded concepts, diagrams, decisions,
+questions and five safe exercises. No user authorship/mastery/exercise completion is invented. No deployment,
+commit, push or tag. Await explicit approval before completion mission Phase 5 live LLM verification.
+
+
+
+## Phase 4 learning summary — recorded behavioral playback (2026-12-01)
+
+### 1. What we built
+
+Normal/fault recorded playback with play/pause/restart, timeline/speed, timestamps/history, record inspection,
+actual hardware state colors/outlines and evidence-bound route highlights. AI-assisted implementation is
+locally tested; no live simulation/provider, deployed acceptance or physical vehicle claim is made.
+
+### 2. Why we built it
+
+Configuration comparison cannot show how recorded synthetic behavior unfolds. Replay makes observed
+initialization, active signals and failure/degradation inspectable without inventing engineering facts.
+
+### 3. How it works step by step
+
+Offline simulate -> typed hashed recordings -> load/check baseline/variant/model -> associate hardware IDs
+-> precompute frames/evidence/routes -> send to iframe -> move browser clock -> select recorded frame ->
+paint states/history -> inspect actual record -> pause/stop/dispose when leaving or ending.
+
+### 4. Files to study
+
+app/playback.py; dashboard/playback_workspace.py; dashboard/vehicle_3d_workspace.py;
+dashboard/vehicle_component/playback.js, vehicle3d.js and vehicle_bridge.js; tests/unit/test_playback.py;
+tests/browser/test_vehicle_3d.py. Trace unchanged app/twin.py::simulate and the two playback JSON resources.
+
+### 5. Important functions and classes
+
+TraceData/Recording/PlaybackBundle, PlaybackEvent/SignalEvidence/PlaybackFrame/VehiclePlayback;
+build_playback_bundle/load_playback; createPlaybackController with advance/seek/play/pause/update/dispose;
+renderer paintPlayback/setPlayback and existing selected-ID bridge. None is an engineering approval interface.
+
+### 6. Data flow
+
+Fixed recording + baseline digest -> actual hardware event identities -> deterministic frames -> Streamlit
+component JSON -> local clock/state/routes/history -> selected ID -> Python inspector. No per-frame
+backend request, MongoDB update, migration change or LLM decision occurs.
+
+### 7. Concepts to learn first
+
+Events versus snapshots, deterministic reducers, sorted timestamps, model time versus wall clock, source
+provenance and hashes, requestAnimationFrame/cancellation, DOM text safety, render/resource lifecycle,
+and configuration evidence versus runtime evidence versus authorization.
+
+### 8. Five safe exercises
+
+1. Seek 1.1 and match its 12 visible history events to the precomputed frame and three supported reads.
+2. Seek failure to 3.1 and trace sensor FAILED/downstream DEGRADED; explain why fault_at=2 is not two seconds.
+3. Inspect a history row, verify Python record selection changes, and confirm the paused clock/camera stay put.
+4. Pause, restart and change speed; explain which state is browser-only and which values are recorded facts.
+5. Trace one cyan route through the declared topology and explain why it is not a measured packet path or compatibility verdict.
+
+These are proposed synthetic-data exercises, not claims of user completion or independent authorship.
+
+### 9. Interview questions and grounded answers
+
+- **Beginner: Does Play run SimPy?** No. The offline builder records existing simulate output; public Play advances a local clock over checked frames.
+- **Intermediate: How do you avoid future/invented state?** Python precomputes latest recorded state/history up to each timestamp; the browser selects the most recent applicable frame without interpolating engineering facts.
+- **Architecture: Why not update Python every frame?** Clock/control motion is presentation state; local rAF avoids redundant server work and keeps authorization/domain logic out of the renderer.
+- **Debugging: Why did a fault-inspection test fail?** Search was intentionally preserved across identical scenes, so the requested record was filtered out. The test now uses search before selecting it; the app's search persistence was not weakened.
+- **Debugging: Why could Restart show an ended label?** Button/status text was updated before seek changed time. Refreshing status after seek keeps the UI consistent with its paused clock.
+- **Design: Why not animate packet travel?** The model records signal values and connectivity, not transport/hop timing. Highlights are explicitly illustrative declared routes backed by observed reads, not fabricated travel traces.
+- **Safety: Can a verified configuration fail in replay?** Yes. The sensor-failure trace has a valid configuration but recorded runtime failure; findings, fingerprints, approval and publication remain unchanged.
+- **Limits: What remains unproven?** Hosted/new-browser/physical-device coverage, real telemetry/physics and live-provider acceptance. No automatic approval, live public simulation or arbitrary trace editor exists.
+
+### 10. What to explain without Codex
+
+Draw recording -> frames -> browser clock -> 3D state/history -> record inspection. Explain integrity and
+variant binding, real versus illustrative signals, pause/disposal, unchanged fingerprints/authorization,
+and why local WebGL success cannot establish vehicle safety or hosted acceptance.
+
+
+### Phase 4 closeout — 2026-12-01
+
+- Final documentation/reference check passed: all five learning files, 46 local links and balanced
+  Markdown fences; original public sample hashes unchanged. This does not claim rendered Mermaid testing.
+- Final Ruff passed; Mypy passed on 47 source files; dependency check passed; git diff --check passed
+  with informational line-ending warnings. Git status contains exactly 25 Phase 4 files listed above.
+- Inspected final installed-package fault screenshot: recorded FAILED is visible, while the selected
+  record's configuration status remains separately stated. Copied only synthetic normal/failure/mobile
+  screenshots. Removed only the workspace-verified generated build directory; all prior source/history
+  remains intact. No commit, push, deployment, release or tag.
+
+### Manual Phase 4 usage
+
+1. Run `python -m streamlit run dashboard/streamlit_app.py` in the existing environment.
+2. Open Public Demonstration, set Engineering view to Behavioral playback, choose normal or sensor-failure.
+3. Play/pause, change speed, scrub, restart; inspect history to select the actual record. Same-recording
+   ordinary selection reruns preserve the local clock; full iframe/page recreation can reset it.
+4. Seek normal to 1.1 for observed values/route highlights; seek sensor failure to 3.1 for actual recorded
+   FAILED/DEGRADED. fault_at=2 is a tick index, not physical seconds. Inspect raw event provenance below.
+5. Compare configuration and recorded state; software/context without events remains runtime-unassessed.
+6. Leave playback and confirm old animation/highlights stop. No API credentials or live execution needed.
+
+Phase 4 local acceptance/learning documentation is complete. Hosted/Safari/Firefox/physical-device and
+live-provider acceptance remain separate gates. Stop for approval before Phase 5 live LLM verification.

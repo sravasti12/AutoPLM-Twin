@@ -253,3 +253,24 @@ or superseding decision to the earlier record and explain why the design changed
 A baseline digest containing multiple variants is insufficient trace applicability. The recorded variant
 is explicitly carried in ScenarioResult; touring remains unassessed even if its hardware IDs/functions
 match standard. A unit regression and actual installed Streamlit acceptance verify this boundary.
+
+
+## TD-19 — Browser-local playback of backend-precomputed recorded frames
+
+**Status:** implemented and locally browser/package tested, 2026-12-01; supersedes TD-18's planned playback gate.
+
+- **Problem:** interactive replay must not call private simulation endpoints or synthesize engineering states in JavaScript.
+- **Options:** Python rerun per animation frame; public live simulation; browser-local clock over typed frames from existing recordings.
+- **Selected/why:** separate versioned normal/failure artifacts built offline from existing simulate, checked loader/baseline binding and precomputed frame/evidence payload; the local controller only selects time frames. Existing Streamlit/Three.js boundary is retained.
+- **Trade-offs:** two fixed cases and one variant; no arbitrary live experiment/time-rate claim. Full iframe recreation resets local playback. Additional JS lifecycle/cancellation/package tests are needed.
+- **Rejected/consequences:** per-frame Python/HTTP would be wasteful; a second simulator or live public execution would expand scope/security. No dependencies or private/auth/engineering gates changed. Future live-model/provider work remains separately approved.
+
+## TD-20 — Evidence-bound state changes and illustrative route highlighting
+
+**Status:** implemented and tested, 2026-12-01.
+
+- **Problem:** animation can falsely imply physical braking, packet transport, compatibility or software failure absent from the model.
+- **Options:** invented physics/travel pulses; color everything affected; show recorded hardware states and cautiously supported declared-route highlights with explicit limits.
+- **Selected/why:** exact event/record association, precomputed latest-state frames, matching same-time observed model reads, possible path from declared topology, stable event IDs/source pointers. Highlighted lines have no invented transit duration; only actual FAILED/DEGRADED events change runtime appearance.
+- **Trade-offs:** a possible route is not measured routing; software/context runtime remains unassessed. Configuration status and replay state are separate, so a verified configuration can have recorded failure. Outlines through decorative body improve readability without claiming CAD placement.
+- **Rejected/consequences:** model version/variant outside these artifacts fails closed. Recorded paths do not infer compatibility or authorize change. Existing Source/Target fingerprints and migration/publication decisions remain untouched.

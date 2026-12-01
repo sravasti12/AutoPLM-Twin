@@ -139,3 +139,6 @@ if __name__ == "__main__":
     from app.scenario_explorer import build_scenario_bundle
 
     build_scenario_bundle(Path(__file__).resolve().parents[1] / "app" / "public_data")
+    from app.playback import build_playback_bundle
+
+    build_playback_bundle(Path(__file__).resolve().parents[1] / "app" / "public_data")
