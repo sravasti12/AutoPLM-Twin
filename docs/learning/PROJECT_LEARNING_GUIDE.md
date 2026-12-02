@@ -376,3 +376,200 @@ recorded. The signal line is one possible declared network path, not proof of me
 Study order: dictionaries/lists -> event versus snapshot -> integrity hashes -> deterministic reductions ->
 Streamlit/iframe state -> requestAnimationFrame/cancellation -> Three.js presentation -> layered tests.
 The Phase 4 interview summary includes five safe exercises; they are proposals, not completed user work.
+
+
+## Phase 5 partial checkpoint — 2026-12-01
+
+An LLM proposes structured actions; Python validates and executes allowlisted tools. Evidence is the
+retrieved fact plus its identifier/provenance, not model confidence. A response can be valid JSON yet fail
+the application's typed contract. Without evidence, evidence-grounded synthesis cannot succeed.
+
+Study `app/investigation.py` (extract/decide/summarize and deterministic tool boundaries), then
+`app/agents.py` (mapping graph), `app/resolution.py` (constrained repair), then
+`dashboard/engineering_assistant.py` (archived presentation). The new public panel only reads packaged
+samples and links explicit findings to actual visible scene records; it does not ask an LLM or approve work.
+
+Status: panel implemented and AppTest-tested; live local smoke failed; live mapping/repair/synthesis
+acceptance remains unverified. Learn Python dictionaries -> Pydantic validation -> tool/evidence contracts
+-> LangGraph stages -> Streamlit state -> human authorization. See the Phase 5 learning summary in
+INTERVIEW_PREPARATION.md for exercises; none is claimed completed by the user.
+
+
+## Understanding the Phase 5 planner correction
+
+JSON is a format; Pydantic validates its meaning for this application. For example, `verify` checks
+the whole dataset and cannot accept a component ID. A generated JSON schema describes fields but does
+not automatically translate every Python cross-field validator. The reproduced local model response
+violated that rule; the validator correctly stopped it. The prompt now explains the same contract.
+
+LangGraph nodes pass dictionary updates: request -> extracted targets/needs -> proposed calls ->
+validated deterministic tools -> evidence -> report -> checked citations. Planning sees earlier
+evidence and attempts; it is not allowed to treat its own guesses as retrieved facts. Learn field
+validation, cross-field validation and state updates before studying provider integration.
+Human authorization lives outside this proposal/evidence flow. A valid report is not permission to
+change engineering data. Actual live outcomes and remaining gaps are recorded in PROJECT_PROGRESS.md.
+
+
+
+### Reproduce the bounded local Phase 5 checks
+
+Use the existing virtual environment and an already installed/running local Ollama model. These tests
+use generated synthetic records, not MongoDB or live hosted authentication. Do not enable the opt-in
+flag in CI or point this example at a hosted service with the local placeholder credential.
+
+```powershell
+$env:AUTOPLM_LLM_PROVIDER = 'openai_compatible'
+$env:AUTOPLM_LLM_BASE_URL = 'http://127.0.0.1:11434/v1'
+$env:AUTOPLM_LLM_MODEL = 'llama3:latest'
+$env:OPENAI_API_KEY = 'ollama' # ignored local client placeholder, not a production credential
+$env:AUTOPLM_LLM_STRUCTURED_METHOD = 'json_schema'
+$env:AUTOPLM_LLM_TIMEOUT = '120'
+$env:AUTOPLM_LLM_RETRIES = '0'
+$env:AUTOPLM_LLM_MAX_TOKENS = '512'
+$env:AUTOPLM_LLM_TOKEN_PARAMETER = 'max_tokens'
+$env:AUTOPLM_RUN_LIVE_INVESTIGATION = '1'
+.\.venv\Scripts\python.exe -m pytest tests/live -q --tb=short --basetemp=artifacts/phase5-manual -p no:cacheprovider
+Remove-Item Env:AUTOPLM_RUN_LIVE_INVESTIGATION
+```
+
+This invokes actual inference and may fail; passing mocked tests is not a substitute. Do not repeat
+failing inference without a specific correction. Individual structured outputs/timings are saved under
+the selected basetemp. Never place real credentials in tracked files or paste them into documentation.
+For a single synthetic planner diagnostic, use
+`python scripts/diagnose_investigation_planner.py --run-live --output artifacts/planner-diagnostic.json`
+after configuring the provider. It records only safe structure, error locations/types and timing.
+
+
+
+### Phase 5 token-cap compatibility correction
+
+A no-network inspection of the installed ChatOpenAI payload showed `max_completion_tokens=1024`.
+Ollama **0.40.18**, the actual local version, declares only `max_tokens` in its chat request type.
+This is a verified client/server parameter mismatch; it does not by itself prove every timeout had
+that sole cause. See [the matching Ollama source](https://github.com/ollama/ollama/blob/v0.40.18/openai/openai.go)
+and [the official compatibility reference](https://docs.ollama.com/api/openai-compatibility).
+
+`app/llm_config.py` now accepts explicit `AUTOPLM_LLM_TOKEN_PARAMETER=max_tokens` only with
+`AUTOPLM_LLM_PROVIDER=openai_compatible`. The SDK's `extra_body` supplies the identical validated
+numeric cap after LangChain's rewrite. Other providers keep the default max_completion_tokens behavior.
+Unknown parameters or legacy mode without an explicit compatible provider fail configuration validation.
+This does not increase any cap. A MockTransport wire test checks the final serialized request, rather
+than merely checking constructor arguments. **13 settings tests passed in 3.30s**.
+
+For the local Ollama reproduction instructions above, also set:
+```powershell
+$env:AUTOPLM_LLM_TOKEN_PARAMETER = 'max_tokens'
+$env:AUTOPLM_LLM_MAX_TOKENS = '512'
+```
+The final live run uses timeout120s, retries0 and cap512, except the explicit truncation-negative case,
+which uses the minimum permitted cap128. Earlier runs without the corrected wire parameter remain
+historical evidence, not proof of server-side token-cap enforcement.
+
+
+
+### Optional manual next-model setup (planned, not executed)
+
+The installed llama3:latest configuration has not met all acceptance gates. A smaller local candidate
+for a separate Phase 5 trial is [qwen2.5:1.5b](https://ollama.com/library/qwen2.5:1.5b), whose published
+model page lists a 986MB package and structured-JSON instruction capabilities. This is a candidate,
+not a verified fix or engineering endorsement. No download, installation or inference with this model
+was performed in this checkpoint. The mission requires manual setup before using an additional model.
+
+If you choose that trial, run these commands manually in Windows PowerShell from the repository:
+```powershell
+ollama pull qwen2.5:1.5b
+$env:AUTOPLM_LLM_PROVIDER = 'openai_compatible'
+$env:AUTOPLM_LLM_BASE_URL = 'http://127.0.0.1:11434/v1'
+$env:AUTOPLM_LLM_MODEL = 'qwen2.5:1.5b'
+$env:OPENAI_API_KEY = 'ollama' # ignored local placeholder, not a hosted credential
+$env:AUTOPLM_LLM_STRUCTURED_METHOD = 'json_schema'
+$env:AUTOPLM_LLM_TOKEN_PARAMETER = 'max_tokens'
+$env:AUTOPLM_LLM_TIMEOUT = '120'
+$env:AUTOPLM_LLM_RETRIES = '0'
+$env:AUTOPLM_LLM_MAX_TOKENS = '512'
+$env:AUTOPLM_RUN_LIVE_INVESTIGATION = '1'
+.\.venv\Scripts\python.exe -m pytest tests/live -q --tb=short --basetemp=artifacts/phase5-qwen-trial-1 -p no:cacheprovider
+Remove-Item Env:AUTOPLM_RUN_LIVE_INVESTIGATION
+```
+Use a new artifact directory for each justified trial; retain previous failures. Success must be measured
+with unchanged engineering/approval/citation checks. A different model is not permission to proceed to Phase 6.
+
+
+
+### Phase 5 measured continuation outcome
+
+Phase 5 remains **incomplete**. Final actual Ollama llama3:latest run: **4 passed, 3 failed in691.61s**.
+Lookup/evidence/grounded synthesis, blocked design escalation, fail-closed transport and actual128-token
+truncation rejection passed. Dataset verification planning returned no calls; mapping (two attempts)
+and source restoration timed out. A typed plan can still fail its engineering objective. Escalation passed
+the safety boundary, not recommendation quality: unsupported unnecessary actions remained blocked.
+
+Full unit regression: **812 passed**; later focused regressions: **84 passed**; Ruff, scoped Mypy49 files
+and dependency checks passed. Counts overlap and are not live/cloud acceptance. Exact sanitized outputs
+and timings: [Phase 5 live evidence](evidence/phase5_live_acceptance.json). No new model was installed;
+manual candidate setup remains unverified. No Phase 6, commit, push or deployment.
+
+
+
+Final diagnostic closeout: added a mocked initialization-failure check so misconfigured provider errors
+cannot dump their exception messages from the standalone diagnostic. Final focused run: **85 passed in
+3.82s** (supersedes the 84-test checkpoint above); no new inference. Full unit result remains812 from
+the earlier recorded run, not an invented combined total. The additional test-only cases and diagnostic
+startup sanitization were covered by the focused run. Application/provider implementation was unchanged.
+
+
+## Phase 5 finalization learning checkpoint — 2026-12-02
+
+The saved 2026-12-01 baseline was checked against its JSON evidence: the last batch had four passes
+and three failures. Those records are preserved. Current changes are contract clarifications, not
+relaxed schemas: explicitly distinguish missing verification, successful verification with findings,
+successful verification without findings, and unavailable verification. A component read never
+substitutes for verification. The current live dataset-plan case requested verify with no entity_id
+and executed the actual deterministic tool successfully.
+
+Mapping now explains the MappingPlan output layout and concise source/unit evidence. Repair now
+explains RepairPlan fields, differing-source-field restoration, and empty actions for a design choice.
+These prompts retain all source inputs, transform restrictions and Pydantic checks. No timeout,
+token cap, SDK retry limit or graph attempt limit was increased. No new model/provider/dependency.
+
+The current core live path produced a complete report, valid grounded reasoning, immutable baseline
+and zero independent deterministic findings. The verification was an explicit test-harness call to
+verify(records); do not claim the lookup agent invoked verify. Actual model planning invoked component.
+All real evidence, report fields and timings are retained by the live fixture, separately from mocked tests.
+
+Important architecture distinction: investigation and mapping use LangGraph. Source restoration uses
+a direct LLMRepairPlanner call followed by resolution.propose and the service's deterministic/human gates;
+it is not a separate LangGraph workflow. A provider timeout before a response does not implicate MongoDB
+retrieval or prove invalid JSON. Prompt character measurements are not token counts, and CPU observation
+does not isolate prefill, generation and queue latency. Final capability outcomes are recorded at closeout.
+
+
+
+### Phase 5 release disposition — 2026-12-02
+
+Phase5 is finalized **LIMITED for portfolio demonstration**, under the user's bounded-finalization
+criterion; this supersedes the earlier keep-tuning/full-acceptance gate, not the recorded history.
+The whole AI system is not fully accepted. Core lookup/report/grounding and dataset verification passed
+actual Ollama acceptance. Mapping remains UNSUPPORTED after two corrected120s attempts. Restoration
+remains UNSUPPORTED after a timeout and a typed but semantically unsafe, blocked plan. No further tuning
+or model/provider changes for this release.
+
+The model's last restoration confused affected software/variant IDs with authoritative source records.
+Pydantic accepted the shape, but the escalation flag blocked application; replay tests prove unsupported
+actions also get rejected when that flag is counterfactually cleared. This is not live repair success.
+The deterministic mapper and source-restoration modes remain explicit choices, not fabricated LLM fallback.
+
+Main live batch:5 passed/2 failed in788.17s; final unchanged restoration retry:1 failed in101.81s.
+Full unit suite:817 passed in149.60s with2469 existing mongomock deprecation warnings; focused136 passed
+in8.38s; Ruff, Mypy49 files and dependency checks passed. These are distinct, overlapping verification
+scopes, not a combined pass count or hosted/real-MongoDB acceptance.
+
+See [closure evidence](evidence/phase5_closure_acceptance.json) for the complete actual report, evidence
+path, model responses, prompt character counts, timings and validation results. Character counts are not
+token counts; timed-out calls provide no response to validate. Exact server generation/queue contribution
+was not measured. The independent core-baseline verify() check is labelled test-harness verification;
+the lookup agent invoked component, while the separate dataset test invoked the actual verify tool.
+
+All previous results remain historical. No secrets, raw provider headers or hidden reasoning are recorded.
+No commit, push or deployment. Phase6 needs separate approval; the next action is review of the exact
+24-file proposed milestone inventory in PROJECT_PROGRESS.md, not another model installation or tuning run.

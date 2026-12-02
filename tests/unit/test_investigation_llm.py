@@ -1,10 +1,12 @@
 import copy
 import json
+from pathlib import Path
 from unittest.mock import patch
 
 import httpx
 import pytest
 from openai import RateLimitError
+from pydantic import ValidationError
 
 from app.investigation import (
     Decision,
@@ -23,6 +25,88 @@ from tests.unit.test_investigation_api import approved_job as job_fixture
 approved_job = job_fixture
 
 
+def test_live_rejected_dataset_argument_remains_invalid():
+    with pytest.raises(ValidationError) as failure:
+        Decision.model_validate({"calls": [{"tool": "verify", "entity_id": "F0000-brake",
+                                            "other_variant": None, "max_depth": 20,
+                                            "max_entities": 1000}], "rationale": "Check rules"})
+    assert failure.value.errors()[0]["loc"] == ("calls", 0)
+    assert failure.value.errors()[0]["type"] == "value_error"
+    assert "Dataset tool does not accept an entity identifier" in str(failure.value)
+    assert Decision(calls=[ToolCall(tool="verify")], rationale="Check rules").calls[0].entity_id is None
+
+
+def test_prompts_explain_intent_and_cross_field_rules(configuration):
+    with patch("langchain_openai.ChatOpenAI") as factory:
+        runnable = factory.return_value.with_structured_output.return_value
+        runnable.invoke.return_value = InvestigationRequest(components=["F0000-brake"])
+        provider = LLMInvestigator()
+        provider.extract("Retrieve F0000-brake", [])
+        extraction = runnable.invoke.call_args.args[0][0][1]
+        assert "return needs=[]" in extraction
+        runnable.invoke.return_value = Decision(calls=[], rationale="No safe action")
+        provider.decide({})
+        planning = runnable.invoke.call_args.args[0][0][1]
+        assert "verify and what_if are dataset-wide" in planning
+        assert "all other tools must omit other_variant" in planning
+        assert '"tool":"component"' in planning and '"tool":"verify"' in planning
+        assert "missing verification evidence means verification is still required" in planning
+        assert "component lookup is not verify evidence" in planning
+        assert "failed verify attempt is unavailable evidence" in planning
+
+
+def test_recorded_live_design_escalation_cannot_be_approved(service, generated):
+    """Replay saved actual output locally; this is not a live provider or MongoDB test."""
+    from app.resolution import RepairPlan
+
+    evidence = Path(__file__).resolve().parents[2] / "docs/learning/evidence/phase5_live_acceptance.json"
+    run = json.loads(evidence.read_text(encoding="utf-8"))["runs"][-1]
+    case = next(item for item in run["cases"]
+                if item["test"] == "test_live_engineering_design_choice_escalates")
+    output = next(item["output"] for item in case["observations"] if item.get("schema_valid") is True)
+
+    class Replay:
+        def propose(self, *args):
+            return RepairPlan.model_validate(output)
+
+    job_id = service.migrate(generated[0])["_id"]
+    before = copy.deepcopy(service.repo.records(job_id))
+    proposal = service.propose_repair(job_id, provider=Replay())
+    assert proposal["agent_plan"]["blocked"] and proposal["before"] == proposal["after"]
+    with pytest.raises(ValueError, match="Unresolved engineering decision requires a new proposal"):
+        service.decide_repair(proposal["_id"], True, "test-human-reviewer")
+    assert service.repo.records(job_id) == before
+    assert service.repo.job(job_id)["status"] == "verified"
+
+
+@pytest.mark.parametrize("escalated", [True, False])
+def test_recorded_restoration_actions_cannot_change_unsupported_records(generated, escalated):
+    """Replay actual synthetic output; False is an explicit counterfactual safety test, not live output."""
+    from app.resolution import RepairPlan, propose
+
+    path = Path(__file__).resolve().parents[2] / "docs/learning/evidence/phase5_closure_acceptance.json"
+    case = json.loads(path.read_text(encoding="utf-8"))["runs"][-1]["cases"][0]
+    output = copy.deepcopy(next(item["output"] for item in case["observations"]
+                                if item.get("schema_valid") is True))
+    output["requires_engineering_decision"] = escalated
+    source = [row for row in generated[1].documents() if row["id"] == "F0000-brake"]
+    before = copy.deepcopy(source)
+    before[0]["hardware_revision"] = "Z"
+    original = copy.deepcopy(before)
+
+    class Replay:
+        def propose(self, *args):
+            return RepairPlan.model_validate(output)
+
+    if escalated:
+        candidate, plan = propose(before, source, {}, provider=Replay())
+        assert plan["blocked"] and candidate == original
+    else:
+        with pytest.raises(ValueError, match="existing authoritative source field"):
+            propose(before, source, {}, provider=Replay())
+    assert before == original
+
+
 @pytest.fixture
 def configuration(monkeypatch):
     monkeypatch.setenv("AUTOPLM_LLM_MODEL", "mocked-model")
@@ -32,6 +116,7 @@ def configuration(monkeypatch):
         "AUTOPLM_LLM_TIMEOUT",
         "AUTOPLM_LLM_RETRIES",
         "AUTOPLM_LLM_MAX_TOKENS",
+        "AUTOPLM_LLM_TOKEN_PARAMETER",
         "AUTOPLM_LLM_BASE_URL",
     ):
         monkeypatch.delenv(name, raising=False)

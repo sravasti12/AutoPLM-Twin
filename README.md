@@ -898,3 +898,42 @@ Limitations: fictional compatibility data; alphabetic single-letter hardware rev
 Future work: hosted OIDC acceptance and operational identity lifecycle, least-privilege MongoDB roles, durable background execution, broader independent datasets, richer effectivity/version ranges, per-occurrence BOM semantics, and validated vendor adapters.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md), [API documentation](docs/API.md), [file inventory](docs/FILES.md), and [ENGINEERING_ASSUMPTIONS.md](ENGINEERING_ASSUMPTIONS.md).
+
+## Live Agentic Engineering Investigation — Phase 5
+
+Phase 5 is finalized for portfolio demonstration with **LIMITED overall acceptance**, not full acceptance
+of every AI capability. The supported local workflow uses the existing LangGraph agent and actual
+synthetic records: extract intent -> validate a read-only plan -> retrieve evidence -> validate citations
+-> return a structured report requiring human review. Deterministic engineering rules remain authoritative.
+
+The public **Engineering AI Assistant** panel presents labelled, precomputed offline reports, evidence,
+findings, recommendations and unresolved conditions. Explicit finding-to-record links select actual
+visible 3D records; recommendation prose is not used to invent associations. Public browsing does not
+execute an LLM or approve, promote or publish changes.
+
+| Capability | Local verification | Actual llama3:latest result | Final status |
+|---|---|---|---|
+| Component investigation and grounded synthesis | Schema, citation, immutability regressions pass | Complete report; real evidence and validated citations | LIMITED: demonstrated synthetic lookup scope |
+| Dataset verification planning | Contract regressions pass | Correct dataset-wide verify call; actual deterministic tool executed | PASS for tested case |
+| LLM schema mapping | Deterministic mapping and rejection gates pass | Two corrected attempts timed out at 120s | UNSUPPORTED by this release's model configuration |
+| LLM source restoration | Source-only and blocked-plan guards pass | Timeout, then unsupported proposed actions with escalation | UNSUPPORTED by this release's model configuration |
+| Engineering-design escalation | Approval guards pass | Empty actions, human decision required, baseline unchanged | PASS safety boundary; not recommendation endorsement |
+| Provider failure and invalid output | Mocked negative paths pass | Real transport failure and 128-token truncation rejected | PASS for tested cases |
+
+On 2026-12-02, the complete live batch had **5 passed, 2 failed in 788.17s**. One unchanged restoration
+retry also failed acceptance: it returned a typed but unsafe recommendation which was blocked.
+Local verification: **817 unit tests passed** (149.60s;2469 existing mongomock warnings),
+**136 focused tests passed** (8.38s), and Ruff, scoped Mypy49 files and dependency checks passed.
+Failing opt-in tests remain strict; they were not skipped or weakened to manufacture a green live suite.
+The explicit deterministic mapping/restoration modes remain available and are never represented as LLM success.
+
+Execution is bounded by SDK timeout/retry/token settings plus graph limits. Local Ollama 0.40.18 requires
+`AUTOPLM_LLM_TOKEN_PARAMETER=max_tokens` with an explicit compatible provider; strict Pydantic and
+engineering checks remain unchanged. No new provider, model, dependency or automatic approval was added.
+The demonstrated core run took 283.804s; these local CPU timings are not an SLA or a performance benchmark.
+Hosted login, real database and browser acceptance were not rerun in this checkpoint; Phase 6 has not begun.
+
+See [closure evidence](docs/learning/evidence/phase5_closure_acceptance.json),
+[historical live results](docs/learning/evidence/phase5_live_acceptance.json),
+[exact tests, commands and proposed commit inventory](PROJECT_PROGRESS.md), and the
+[learning guide](docs/learning/PROJECT_LEARNING_GUIDE.md).

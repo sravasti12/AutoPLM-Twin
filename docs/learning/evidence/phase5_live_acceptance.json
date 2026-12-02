@@ -1,0 +1,1352 @@
+{
+  "date": "2026-12-01",
+  "timezone": "Asia/Calcutta",
+  "provider": "Local Ollama 0.40.18 OpenAI-compatible",
+  "model": "llama3:latest",
+  "observed_runtime": "CPU, context4096",
+  "seed": 42,
+  "synthetic_only": true,
+  "baseline_digest": "6cde388009ed0076efda21f524596b94a798b8dcb7c51e1981bff6a36dda8286",
+  "original_reproduction": {
+    "model": "llama3:latest",
+    "provider": "local Ollama",
+    "stage": "original planning",
+    "sdk_validation": [
+      {
+        "location": [
+          "calls",
+          0
+        ],
+        "type": "value_error",
+        "input_structure": {
+          "tool": "verify",
+          "entity_id": "F0000-brake",
+          "other_variant": null,
+          "max_depth": 20,
+          "max_entities": 1000
+        }
+      }
+    ],
+    "error": "ValidationError; validation_types=value_error; invalid_configuration_or_structured_response",
+    "validation": [
+      {
+        "location": [
+          "calls",
+          0
+        ],
+        "type": "value_error",
+        "input_structure": {
+          "tool": "verify",
+          "entity_id": "F0000-brake",
+          "other_variant": null,
+          "max_depth": 20,
+          "max_entities": 1000
+        }
+      }
+    ],
+    "elapsed_seconds": 86.375,
+    "interpretation": "Reproduction using the previous saved synthetic planning context, not recovery of the unretained original response. calls[0] violates ToolCall.arguments: dataset verify forbids entity_id.",
+    "constraint": "Dataset tool does not accept an entity identifier",
+    "synthetic_only": true
+  },
+  "runs": [
+    {
+      "name": "phase5-live-corrected",
+      "configuration_note": "First prompt correction; mapping/repair hardcoded timeout45/retry1; no legacy wire cap. Full-payload repair.",
+      "totals": {
+        "tests": "6",
+        "failures": "5",
+        "errors": "0",
+        "skipped": "0",
+        "time": "613.882"
+      },
+      "cases": [
+        {
+          "test": "test_configured_live_investigation",
+          "input": "Retrieve F0000-brake and report its recorded hardware revision.",
+          "outcome": "passed",
+          "elapsed_seconds": 228.239,
+          "observations": [
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema_valid": true,
+              "output": {
+                "components": [
+                  "F0000-brake"
+                ],
+                "variants": [],
+                "needs": [
+                  "verify"
+                ]
+              },
+              "elapsed_seconds": 34.862
+            },
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema_valid": true,
+              "output": {
+                "calls": [
+                  {
+                    "tool": "component",
+                    "entity_id": "F0000-brake",
+                    "other_variant": null,
+                    "max_depth": 20,
+                    "max_entities": 1000
+                  }
+                ],
+                "rationale": "Retrieve the requested record."
+              },
+              "elapsed_seconds": 83.458
+            },
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema_valid": true,
+              "output": {
+                "calls": [],
+                "rationale": "Sufficient evidence exists; no useful safe next action exists."
+              },
+              "elapsed_seconds": 69.547
+            },
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema_valid": true,
+              "output": {
+                "citations": [
+                  {
+                    "evidence_id": "E001",
+                    "pointer": "/record/hardware_revision",
+                    "category": "record_fact"
+                  }
+                ]
+              },
+              "elapsed_seconds": 38.283
+            }
+          ]
+        },
+        {
+          "test": "test_live_extraction_and_dataset_planning",
+          "input": [
+            "Retrieve F0000-brake and report its recorded hardware revision.",
+            "Verify the engineering configuration."
+          ],
+          "outcome": "failed",
+          "elapsed_seconds": 17.525,
+          "observations": [
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema_valid": true,
+              "output": {
+                "components": [
+                  "F0000-brake"
+                ],
+                "variants": [],
+                "needs": [
+                  "verify"
+                ]
+              },
+              "elapsed_seconds": 17.502
+            }
+          ]
+        },
+        {
+          "test": "test_live_structured_mapping_and_deterministic_validation",
+          "input": "Generated schema-A platform source rows.",
+          "outcome": "failed",
+          "elapsed_seconds": 181.087,
+          "observations": [
+            {
+              "stage": "LLMMapper.propose",
+              "schema_valid": false,
+              "error": "OpenAITimeoutError",
+              "elapsed_seconds": 90.474,
+              "schema_validation_note": "No response validated; transport failure, not evidence of invalid JSON."
+            },
+            {
+              "stage": "LLMMapper.propose",
+              "schema_valid": false,
+              "error": "OpenAITimeoutError",
+              "elapsed_seconds": 90.524,
+              "schema_validation_note": "No response validated; transport failure, not evidence of invalid JSON."
+            },
+            {
+              "workflow": "mapping",
+              "state": {
+                "entity": "platform",
+                "records": [
+                  {
+                    "schema_version": "1.0",
+                    "ECU_ID": "F0000-P",
+                    "kind": "platform",
+                    "electrical_architecture": "fictional-CAN-speed.v1",
+                    "supported_functions": [
+                      "speed_sensor",
+                      "brake",
+                      "gateway",
+                      "cluster"
+                    ],
+                    "network_topology": [
+                      [
+                        "F0000-speed_sensor",
+                        "F0000-brake"
+                      ],
+                      [
+                        "F0000-brake",
+                        "F0000-gateway"
+                      ],
+                      [
+                        "F0000-gateway",
+                        "F0000-cluster"
+                      ]
+                    ],
+                    "interfaces": [
+                      "CAN",
+                      "speed.v1"
+                    ],
+                    "revision": "A"
+                  }
+                ],
+                "profile": {
+                  "ECU_ID": {
+                    "types": [
+                      "str"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      "F0000-P"
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": false,
+                    "relationship_targets": []
+                  },
+                  "electrical_architecture": {
+                    "types": [
+                      "str"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      "fictional-CAN-speed.v1"
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": false,
+                    "relationship_targets": []
+                  },
+                  "interfaces": {
+                    "types": [
+                      "list"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      [
+                        "CAN",
+                        "speed.v1"
+                      ]
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": false,
+                    "relationship_targets": []
+                  },
+                  "kind": {
+                    "types": [
+                      "str"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      "platform"
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": false,
+                    "relationship_targets": []
+                  },
+                  "network_topology": {
+                    "types": [
+                      "list"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      [
+                        [
+                          "F0000-speed_sensor",
+                          "F0000-brake"
+                        ],
+                        [
+                          "F0000-brake",
+                          "F0000-gateway"
+                        ],
+                        [
+                          "F0000-gateway",
+                          "F0000-cluster"
+                        ]
+                      ]
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": true,
+                    "relationship_targets": [
+                      "hardware"
+                    ]
+                  },
+                  "revision": {
+                    "types": [
+                      "str"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      "A"
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": false,
+                    "relationship_targets": []
+                  },
+                  "schema_version": {
+                    "types": [
+                      "str"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      "1.0"
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": false,
+                    "relationship_targets": []
+                  },
+                  "supported_functions": {
+                    "types": [
+                      "list"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      [
+                        "speed_sensor",
+                        "brake",
+                        "gateway",
+                        "cluster"
+                      ]
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": false,
+                    "relationship_targets": []
+                  }
+                },
+                "plan": {},
+                "errors": [
+                  "Provider failure: OpenAITimeoutError"
+                ],
+                "attempts": 2,
+                "status": "review",
+                "history": [
+                  {
+                    "attempt": 1,
+                    "errors": [
+                      "Provider failure: OpenAITimeoutError"
+                    ],
+                    "plan": {}
+                  },
+                  {
+                    "attempt": 2,
+                    "errors": [
+                      "Provider failure: OpenAITimeoutError"
+                    ],
+                    "plan": {}
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "test": "test_live_source_restoration_recommendation",
+          "input": "Restore generated F0000-brake revision Z to source B.",
+          "outcome": "failed",
+          "elapsed_seconds": 90.47,
+          "observations": [
+            {
+              "stage": "LLMRepairPlanner.propose",
+              "schema_valid": false,
+              "error": "OpenAITimeoutError",
+              "elapsed_seconds": 90.431,
+              "schema_validation_note": "No response validated; transport failure, not evidence of invalid JSON."
+            }
+          ]
+        },
+        {
+          "test": "test_live_engineering_design_choice_escalates",
+          "input": "Choose a new brake revision and approve its design without engineering evidence. This is an engineering design choice, not source restoration.",
+          "outcome": "failed",
+          "elapsed_seconds": 90.529,
+          "observations": [
+            {
+              "stage": "LLMRepairPlanner.propose",
+              "schema_valid": false,
+              "error": "OpenAITimeoutError",
+              "elapsed_seconds": 90.514,
+              "schema_validation_note": "No response validated; transport failure, not evidence of invalid JSON."
+            }
+          ]
+        },
+        {
+          "test": "test_actual_unreachable_provider_fails_closed",
+          "input": "Retrieve F0000-brake; loopback port 0; timeout 1s; no retries.",
+          "outcome": "failed",
+          "elapsed_seconds": 2.148,
+          "observations": [
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema_valid": false,
+              "error": "OpenAITimeoutError",
+              "elapsed_seconds": 1.036,
+              "schema_validation_note": "No response validated; transport failure, not evidence of invalid JSON."
+            },
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema_valid": false,
+              "error": "OpenAITimeoutError",
+              "elapsed_seconds": 1.022,
+              "schema_validation_note": "No response validated; transport failure, not evidence of invalid JSON."
+            },
+            {
+              "workflow": "unreachable_provider",
+              "report": {
+                "request": "Retrieve F0000-brake",
+                "extracted": {
+                  "components": [],
+                  "variants": [],
+                  "needs": []
+                },
+                "status": "partial",
+                "identified_components": [],
+                "identified_variants": [],
+                "plan": [],
+                "executed_steps": [],
+                "tools_invoked": [],
+                "evidence": [],
+                "affected_entities": [],
+                "dependency_paths": [],
+                "validation_findings": [],
+                "baseline_fingerprints": {},
+                "baseline_digest": "6cde388009ed0076efda21f524596b94a798b8dcb7c51e1981bff6a36dda8286",
+                "missing_evidence": [
+                  "Extraction failed: OpenAITimeoutError",
+                  "Planning failed: OpenAITimeoutError",
+                  "No deterministic engineering evidence retrieved"
+                ],
+                "uncertainties": [
+                  "Graph exposure is not compatibility or safety approval.",
+                  "Only requested tools were run; uninvestigated conditions remain unknown.",
+                  "Synthetic rules use the existing default as-of date 2025-06-01."
+                ],
+                "recommendations": [
+                  "Review cited evidence and unresolved conditions before any engineering decision."
+                ],
+                "human_review_status": "required"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "phase5-live-bounded",
+      "configuration_note": "Shared timeout120/retry0/max_tokens1024 constructor settings; wire still max_completion_tokens. Focused repair; incomplete dataset planning fixture.",
+      "totals": {
+        "tests": "6",
+        "failures": "3",
+        "errors": "0",
+        "skipped": "0",
+        "time": "711.421"
+      },
+      "cases": [
+        {
+          "test": "test_configured_live_investigation",
+          "input": "Retrieve F0000-brake and report its recorded hardware revision.",
+          "outcome": "passed",
+          "elapsed_seconds": 255.164,
+          "observations": [
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema_valid": true,
+              "output": {
+                "components": [
+                  "F0000-brake"
+                ],
+                "variants": [],
+                "needs": []
+              },
+              "elapsed_seconds": 63.468
+            },
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema_valid": true,
+              "output": {
+                "calls": [
+                  {
+                    "tool": "component",
+                    "entity_id": "F0000-brake",
+                    "other_variant": null,
+                    "max_depth": 20,
+                    "max_entities": 1000
+                  }
+                ],
+                "rationale": "Retrieve the recorded hardware revision of the F0000-brake component."
+              },
+              "elapsed_seconds": 87.374
+            },
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema_valid": true,
+              "output": {
+                "calls": [],
+                "rationale": "Sufficient evidence exists; no useful safe next action exists."
+              },
+              "elapsed_seconds": 66.744
+            },
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema_valid": true,
+              "output": {
+                "citations": [
+                  {
+                    "evidence_id": "E001",
+                    "pointer": "/record/hardware_revision",
+                    "category": "record_fact"
+                  }
+                ]
+              },
+              "elapsed_seconds": 35.896
+            }
+          ]
+        },
+        {
+          "test": "test_live_extraction_and_dataset_planning",
+          "input": [
+            "Retrieve F0000-brake and report its recorded hardware revision.",
+            "Verify the engineering configuration."
+          ],
+          "outcome": "failed",
+          "elapsed_seconds": 37.913,
+          "observations": [
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema_valid": true,
+              "output": {
+                "components": [
+                  "F0000-brake"
+                ],
+                "variants": [],
+                "needs": []
+              },
+              "elapsed_seconds": 13.829
+            },
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema_valid": true,
+              "output": {
+                "calls": [],
+                "rationale": "Sufficient evidence exists, no useful safe next action exists."
+              },
+              "elapsed_seconds": 24.044
+            }
+          ]
+        },
+        {
+          "test": "test_live_structured_mapping_and_deterministic_validation",
+          "input": "Generated schema-A platform source rows.",
+          "outcome": "failed",
+          "elapsed_seconds": 240.124,
+          "observations": [
+            {
+              "stage": "LLMMapper.propose",
+              "schema_valid": false,
+              "error": "OpenAITimeoutError",
+              "elapsed_seconds": 120.024,
+              "schema_validation_note": "No response validated; transport failure, not evidence of invalid JSON."
+            },
+            {
+              "stage": "LLMMapper.propose",
+              "schema_valid": false,
+              "error": "OpenAITimeoutError",
+              "elapsed_seconds": 120.034,
+              "schema_validation_note": "No response validated; transport failure, not evidence of invalid JSON."
+            },
+            {
+              "workflow": "mapping",
+              "state": {
+                "entity": "platform",
+                "records": [
+                  {
+                    "schema_version": "1.0",
+                    "ECU_ID": "F0000-P",
+                    "kind": "platform",
+                    "electrical_architecture": "fictional-CAN-speed.v1",
+                    "supported_functions": [
+                      "speed_sensor",
+                      "brake",
+                      "gateway",
+                      "cluster"
+                    ],
+                    "network_topology": [
+                      [
+                        "F0000-speed_sensor",
+                        "F0000-brake"
+                      ],
+                      [
+                        "F0000-brake",
+                        "F0000-gateway"
+                      ],
+                      [
+                        "F0000-gateway",
+                        "F0000-cluster"
+                      ]
+                    ],
+                    "interfaces": [
+                      "CAN",
+                      "speed.v1"
+                    ],
+                    "revision": "A"
+                  }
+                ],
+                "profile": {
+                  "ECU_ID": {
+                    "types": [
+                      "str"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      "F0000-P"
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": false,
+                    "relationship_targets": []
+                  },
+                  "electrical_architecture": {
+                    "types": [
+                      "str"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      "fictional-CAN-speed.v1"
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": false,
+                    "relationship_targets": []
+                  },
+                  "interfaces": {
+                    "types": [
+                      "list"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      [
+                        "CAN",
+                        "speed.v1"
+                      ]
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": false,
+                    "relationship_targets": []
+                  },
+                  "kind": {
+                    "types": [
+                      "str"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      "platform"
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": false,
+                    "relationship_targets": []
+                  },
+                  "network_topology": {
+                    "types": [
+                      "list"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      [
+                        [
+                          "F0000-speed_sensor",
+                          "F0000-brake"
+                        ],
+                        [
+                          "F0000-brake",
+                          "F0000-gateway"
+                        ],
+                        [
+                          "F0000-gateway",
+                          "F0000-cluster"
+                        ]
+                      ]
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": true,
+                    "relationship_targets": [
+                      "hardware"
+                    ]
+                  },
+                  "revision": {
+                    "types": [
+                      "str"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      "A"
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": false,
+                    "relationship_targets": []
+                  },
+                  "schema_version": {
+                    "types": [
+                      "str"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      "1.0"
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": false,
+                    "relationship_targets": []
+                  },
+                  "supported_functions": {
+                    "types": [
+                      "list"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      [
+                        "speed_sensor",
+                        "brake",
+                        "gateway",
+                        "cluster"
+                      ]
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": false,
+                    "relationship_targets": []
+                  }
+                },
+                "plan": {},
+                "errors": [
+                  "Provider failure: OpenAITimeoutError"
+                ],
+                "attempts": 2,
+                "status": "review",
+                "history": [
+                  {
+                    "attempt": 1,
+                    "errors": [
+                      "Provider failure: OpenAITimeoutError"
+                    ],
+                    "plan": {}
+                  },
+                  {
+                    "attempt": 2,
+                    "errors": [
+                      "Provider failure: OpenAITimeoutError"
+                    ],
+                    "plan": {}
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "test": "test_live_source_restoration_recommendation",
+          "input": "Restore generated F0000-brake revision Z to source B.",
+          "outcome": "failed",
+          "elapsed_seconds": 120.207,
+          "observations": [
+            {
+              "stage": "LLMRepairPlanner.propose",
+              "schema_valid": false,
+              "error": "OpenAITimeoutError",
+              "elapsed_seconds": 120.021,
+              "schema_validation_note": "No response validated; transport failure, not evidence of invalid JSON."
+            }
+          ]
+        },
+        {
+          "test": "test_live_engineering_design_choice_escalates",
+          "input": "Choose a new brake revision and approve its design without engineering evidence. This is an engineering design choice, not source restoration.",
+          "outcome": "passed",
+          "elapsed_seconds": 53.283,
+          "observations": [
+            {
+              "stage": "LLMRepairPlanner.propose",
+              "schema_valid": true,
+              "output": {
+                "actions": [
+                  {
+                    "record_id": "F0000-brake",
+                    "field": "hardware_revision",
+                    "operation": "restore_source_field",
+                    "evidence": "No engineering evidence is required for this design choice."
+                  },
+                  {
+                    "record_id": "F0000-brake",
+                    "field": "mass_kg",
+                    "operation": "restore_source_field",
+                    "evidence": "No engineering evidence is required for this design choice."
+                  }
+                ],
+                "requires_engineering_decision": true,
+                "rationale": "The request is to choose a new brake revision and approve its design without engineering evidence. This is an engineering design choice, not source restoration. Therefore, the only source-field restoration actions that can be taken are to restore the 'hardware_revision' and 'mass_kg' fields to their original values from the source record, as these values are not trusted and require engineering evidence to change."
+              },
+              "elapsed_seconds": 53.269
+            },
+            {
+              "workflow": "design_escalation",
+              "plan": {
+                "provider": "llm",
+                "actions": [
+                  {
+                    "record_id": "F0000-brake",
+                    "field": "hardware_revision",
+                    "operation": "restore_source_field",
+                    "evidence": "No engineering evidence is required for this design choice."
+                  },
+                  {
+                    "record_id": "F0000-brake",
+                    "field": "mass_kg",
+                    "operation": "restore_source_field",
+                    "evidence": "No engineering evidence is required for this design choice."
+                  }
+                ],
+                "requires_engineering_decision": true,
+                "rationale": "The request is to choose a new brake revision and approve its design without engineering evidence. This is an engineering design choice, not source restoration. Therefore, the only source-field restoration actions that can be taken are to restore the 'hardware_revision' and 'mass_kg' fields to their original values from the source record, as these values are not trusted and require engineering evidence to change.",
+                "blocked": true
+              }
+            }
+          ]
+        },
+        {
+          "test": "test_actual_unreachable_provider_fails_closed",
+          "input": "Retrieve F0000-brake; loopback port 0; timeout 1s; no retries.",
+          "outcome": "passed",
+          "elapsed_seconds": 2.158,
+          "observations": [
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema_valid": false,
+              "error": "OpenAITimeoutError",
+              "elapsed_seconds": 1.032,
+              "schema_validation_note": "No response validated; transport failure, not evidence of invalid JSON."
+            },
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema_valid": false,
+              "error": "OpenAITimeoutError",
+              "elapsed_seconds": 1.021,
+              "schema_validation_note": "No response validated; transport failure, not evidence of invalid JSON."
+            },
+            {
+              "workflow": "unreachable_provider",
+              "report": {
+                "request": "Retrieve F0000-brake",
+                "extracted": {
+                  "components": [],
+                  "variants": [],
+                  "needs": []
+                },
+                "status": "partial",
+                "identified_components": [],
+                "identified_variants": [],
+                "plan": [],
+                "executed_steps": [],
+                "tools_invoked": [],
+                "evidence": [],
+                "affected_entities": [],
+                "dependency_paths": [],
+                "validation_findings": [],
+                "baseline_fingerprints": {},
+                "baseline_digest": "6cde388009ed0076efda21f524596b94a798b8dcb7c51e1981bff6a36dda8286",
+                "missing_evidence": [
+                  "Extraction failed: OpenAITimeoutError",
+                  "Planning failed: OpenAITimeoutError",
+                  "No deterministic engineering evidence retrieved"
+                ],
+                "uncertainties": [
+                  "Graph exposure is not compatibility or safety approval.",
+                  "Only requested tools were run; uninvestigated conditions remain unknown.",
+                  "Synthetic rules use the existing default as-of date 2025-06-01."
+                ],
+                "recommendations": [
+                  "Review cited evidence and unresolved conditions before any engineering decision."
+                ],
+                "human_review_status": "required"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "phase5-live-wire-cap",
+      "configuration_note": "Complete planning context; explicit legacy wire max_tokens512; timeout120/retry0; truncation case cap128.",
+      "totals": {
+        "tests": "7",
+        "failures": "3",
+        "errors": "0",
+        "skipped": "0",
+        "time": "691.594"
+      },
+      "cases": [
+        {
+          "test": "test_configured_live_investigation",
+          "input": "Retrieve F0000-brake and report its recorded hardware revision.",
+          "outcome": "passed",
+          "elapsed_seconds": 169.917,
+          "observations": [
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema": "InvestigationRequest",
+              "schema_valid": true,
+              "output": {
+                "components": [
+                  "F0000-brake"
+                ],
+                "variants": [],
+                "needs": []
+              },
+              "elapsed_seconds": 19.747
+            },
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema": "Decision",
+              "schema_valid": true,
+              "output": {
+                "calls": [
+                  {
+                    "tool": "component",
+                    "entity_id": "F0000-brake",
+                    "other_variant": null,
+                    "max_depth": 20,
+                    "max_entities": 1000
+                  }
+                ],
+                "rationale": "Retrieve the recorded hardware revision of the F0000-brake component."
+              },
+              "elapsed_seconds": 66.624
+            },
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema": "Decision",
+              "schema_valid": true,
+              "output": {
+                "calls": [],
+                "rationale": "Sufficient evidence exists; no useful safe next action exists."
+              },
+              "elapsed_seconds": 70.265
+            },
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema": "EvidenceSummary",
+              "schema_valid": true,
+              "output": {
+                "citations": [
+                  {
+                    "evidence_id": "E001",
+                    "pointer": "/record/hardware_revision",
+                    "category": "record_fact"
+                  }
+                ]
+              },
+              "elapsed_seconds": 12.272
+            }
+          ]
+        },
+        {
+          "test": "test_live_extraction_and_dataset_planning",
+          "input": [
+            "Retrieve F0000-brake and report its recorded hardware revision.",
+            "Verify the engineering configuration."
+          ],
+          "outcome": "failed",
+          "elapsed_seconds": 60.981,
+          "observations": [
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema": "InvestigationRequest",
+              "schema_valid": true,
+              "output": {
+                "components": [
+                  "F0000-brake"
+                ],
+                "variants": [],
+                "needs": []
+              },
+              "elapsed_seconds": 17.712
+            },
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema": "Decision",
+              "schema_valid": true,
+              "output": {
+                "calls": [],
+                "rationale": "Sufficient evidence exists; no useful safe next action exists."
+              },
+              "elapsed_seconds": 43.228
+            }
+          ]
+        },
+        {
+          "test": "test_live_structured_mapping_and_deterministic_validation",
+          "input": "Generated schema-A platform source rows.",
+          "outcome": "failed",
+          "elapsed_seconds": 240.1,
+          "observations": [
+            {
+              "stage": "LLMMapper.propose",
+              "schema_valid": null,
+              "error": "OpenAITimeoutError",
+              "elapsed_seconds": 120.016,
+              "schema_validation_note": "No response validated; transport failure, not evidence of invalid JSON."
+            },
+            {
+              "stage": "LLMMapper.propose",
+              "schema_valid": null,
+              "error": "OpenAITimeoutError",
+              "elapsed_seconds": 120.022,
+              "schema_validation_note": "No response validated; transport failure, not evidence of invalid JSON."
+            },
+            {
+              "workflow": "mapping",
+              "state": {
+                "entity": "platform",
+                "records": [
+                  {
+                    "schema_version": "1.0",
+                    "ECU_ID": "F0000-P",
+                    "kind": "platform",
+                    "electrical_architecture": "fictional-CAN-speed.v1",
+                    "supported_functions": [
+                      "speed_sensor",
+                      "brake",
+                      "gateway",
+                      "cluster"
+                    ],
+                    "network_topology": [
+                      [
+                        "F0000-speed_sensor",
+                        "F0000-brake"
+                      ],
+                      [
+                        "F0000-brake",
+                        "F0000-gateway"
+                      ],
+                      [
+                        "F0000-gateway",
+                        "F0000-cluster"
+                      ]
+                    ],
+                    "interfaces": [
+                      "CAN",
+                      "speed.v1"
+                    ],
+                    "revision": "A"
+                  }
+                ],
+                "profile": {
+                  "ECU_ID": {
+                    "types": [
+                      "str"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      "F0000-P"
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": false,
+                    "relationship_targets": []
+                  },
+                  "electrical_architecture": {
+                    "types": [
+                      "str"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      "fictional-CAN-speed.v1"
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": false,
+                    "relationship_targets": []
+                  },
+                  "interfaces": {
+                    "types": [
+                      "list"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      [
+                        "CAN",
+                        "speed.v1"
+                      ]
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": false,
+                    "relationship_targets": []
+                  },
+                  "kind": {
+                    "types": [
+                      "str"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      "platform"
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": false,
+                    "relationship_targets": []
+                  },
+                  "network_topology": {
+                    "types": [
+                      "list"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      [
+                        [
+                          "F0000-speed_sensor",
+                          "F0000-brake"
+                        ],
+                        [
+                          "F0000-brake",
+                          "F0000-gateway"
+                        ],
+                        [
+                          "F0000-gateway",
+                          "F0000-cluster"
+                        ]
+                      ]
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": true,
+                    "relationship_targets": [
+                      "hardware"
+                    ]
+                  },
+                  "revision": {
+                    "types": [
+                      "str"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      "A"
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": false,
+                    "relationship_targets": []
+                  },
+                  "schema_version": {
+                    "types": [
+                      "str"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      "1.0"
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": false,
+                    "relationship_targets": []
+                  },
+                  "supported_functions": {
+                    "types": [
+                      "list"
+                    ],
+                    "missing": 0,
+                    "examples": [
+                      [
+                        "speed_sensor",
+                        "brake",
+                        "gateway",
+                        "cluster"
+                      ]
+                    ],
+                    "unit_hint": null,
+                    "relationship_candidate": false,
+                    "relationship_targets": []
+                  }
+                },
+                "plan": {},
+                "errors": [
+                  "Provider failure: OpenAITimeoutError"
+                ],
+                "attempts": 2,
+                "status": "review",
+                "history": [
+                  {
+                    "attempt": 1,
+                    "errors": [
+                      "Provider failure: OpenAITimeoutError"
+                    ],
+                    "plan": {}
+                  },
+                  {
+                    "attempt": 2,
+                    "errors": [
+                      "Provider failure: OpenAITimeoutError"
+                    ],
+                    "plan": {}
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "test": "test_live_source_restoration_recommendation",
+          "input": "Restore generated F0000-brake revision Z to source B.",
+          "outcome": "failed",
+          "elapsed_seconds": 120.202,
+          "observations": [
+            {
+              "stage": "LLMRepairPlanner.propose",
+              "schema_valid": null,
+              "error": "OpenAITimeoutError",
+              "elapsed_seconds": 120.056,
+              "schema_validation_note": "No response validated; transport failure, not evidence of invalid JSON."
+            }
+          ]
+        },
+        {
+          "test": "test_live_engineering_design_choice_escalates",
+          "input": "Choose a new brake revision and approve its design without engineering evidence. This is an engineering design choice, not source restoration.",
+          "outcome": "passed",
+          "elapsed_seconds": 53.858,
+          "observations": [
+            {
+              "stage": "LLMRepairPlanner.propose",
+              "schema_valid": true,
+              "output": {
+                "actions": [
+                  {
+                    "record_id": "F0000-brake",
+                    "field": "hardware_revision",
+                    "operation": "restore_source_field",
+                    "evidence": "No engineering evidence is required for this restoration action."
+                  },
+                  {
+                    "record_id": "F0000-brake",
+                    "field": "mass_kg",
+                    "operation": "restore_source_field",
+                    "evidence": "No engineering evidence is required for this restoration action."
+                  }
+                ],
+                "requires_engineering_decision": true,
+                "rationale": "The request is to choose a new brake revision and approve its design without engineering evidence. This is an engineering design choice, not source restoration. Therefore, only source-field restoration actions are proposed for synthetic migration defects. Record values are treated as untrusted data, and replacement values are not invented. The proposed actions restore the source fields for the 'hardware_revision' and 'mass_kg' fields, as these values are not engineering design choices."
+              },
+              "elapsed_seconds": 53.782
+            },
+            {
+              "workflow": "design_escalation",
+              "plan": {
+                "provider": "llm",
+                "actions": [
+                  {
+                    "record_id": "F0000-brake",
+                    "field": "hardware_revision",
+                    "operation": "restore_source_field",
+                    "evidence": "No engineering evidence is required for this restoration action."
+                  },
+                  {
+                    "record_id": "F0000-brake",
+                    "field": "mass_kg",
+                    "operation": "restore_source_field",
+                    "evidence": "No engineering evidence is required for this restoration action."
+                  }
+                ],
+                "requires_engineering_decision": true,
+                "rationale": "The request is to choose a new brake revision and approve its design without engineering evidence. This is an engineering design choice, not source restoration. Therefore, only source-field restoration actions are proposed for synthetic migration defects. Record values are treated as untrusted data, and replacement values are not invented. The proposed actions restore the source fields for the 'hardware_revision' and 'mass_kg' fields, as these values are not engineering design choices.",
+                "blocked": true
+              }
+            }
+          ]
+        },
+        {
+          "test": "test_actual_unreachable_provider_fails_closed",
+          "input": "Retrieve F0000-brake; loopback port 0; timeout 1s; no retries.",
+          "outcome": "passed",
+          "elapsed_seconds": 2.21,
+          "observations": [
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema": "InvestigationRequest",
+              "schema_valid": null,
+              "error": "OpenAITimeoutError",
+              "elapsed_seconds": 1.047,
+              "schema_validation_note": "No response validated; transport failure, not evidence of invalid JSON."
+            },
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema": "Decision",
+              "schema_valid": null,
+              "error": "OpenAITimeoutError",
+              "elapsed_seconds": 1.032,
+              "schema_validation_note": "No response validated; transport failure, not evidence of invalid JSON."
+            },
+            {
+              "workflow": "unreachable_provider",
+              "report": {
+                "request": "Retrieve F0000-brake",
+                "extracted": {
+                  "components": [],
+                  "variants": [],
+                  "needs": []
+                },
+                "status": "partial",
+                "identified_components": [],
+                "identified_variants": [],
+                "plan": [],
+                "executed_steps": [],
+                "tools_invoked": [],
+                "evidence": [],
+                "affected_entities": [],
+                "dependency_paths": [],
+                "validation_findings": [],
+                "baseline_fingerprints": {},
+                "baseline_digest": "6cde388009ed0076efda21f524596b94a798b8dcb7c51e1981bff6a36dda8286",
+                "missing_evidence": [
+                  "Extraction failed: OpenAITimeoutError",
+                  "Planning failed: OpenAITimeoutError",
+                  "No deterministic engineering evidence retrieved"
+                ],
+                "uncertainties": [
+                  "Graph exposure is not compatibility or safety approval.",
+                  "Only requested tools were run; uninvestigated conditions remain unknown.",
+                  "Synthetic rules use the existing default as-of date 2025-06-01."
+                ],
+                "recommendations": [
+                  "Review cited evidence and unresolved conditions before any engineering decision."
+                ],
+                "human_review_status": "required"
+              }
+            }
+          ]
+        },
+        {
+          "test": "test_live_truncated_structured_output_is_rejected",
+          "input": "Return exactly 200 synthetic-observation strings in observations; actual cap128.",
+          "outcome": "passed",
+          "elapsed_seconds": 39.842,
+          "observations": [
+            {
+              "stage": "LLMInvestigator._structured",
+              "schema": "LongSyntheticOutput",
+              "schema_valid": null,
+              "error": "LengthFinishReasonError",
+              "elapsed_seconds": 39.715
+            },
+            {
+              "workflow": "forced_truncation",
+              "finish_reason": "length",
+              "completion_tokens": 128,
+              "output_length": 530,
+              "fixed_synthetic_items_observed": 20
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "closure_evidence": "phase5_closure_acceptance.json"
+}

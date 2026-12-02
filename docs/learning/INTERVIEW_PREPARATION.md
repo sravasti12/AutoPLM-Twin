@@ -532,3 +532,288 @@ These are proposed synthetic-data exercises, not claims of user completion or in
 Draw recording -> frames -> browser clock -> 3D state/history -> record inspection. Explain integrity and
 variant binding, real versus illustrative signals, pause/disposal, unchanged fingerprints/authorization,
 and why local WebGL success cannot establish vehicle safety or hosted acceptance.
+
+
+## Phase 5 partial checkpoint learning summary — 2026-12-01
+
+### 1. What we built
+A public archived Engineering AI Assistant panel and two focused tests; diagnostic context in the live
+evidence assertion. Actual local live verification was attempted and failed, not completed.
+
+### 2. Why
+Make existing engineering evidence inspectable without inventing AI activity or allowing public execution.
+Measure whether a real provider meets existing contracts rather than treating mocks as acceptance.
+
+### 3. Step by step
+Load the hashed sample; show objective/status/recommendations; intersect explicit findings with actual
+visible records; select a linked ID; update the existing inspector. Separately, live extraction proposes
+targets, planning proposes tool calls, deterministic tools retrieve evidence, synthesis must cite it.
+The measured local run did not complete this live evidence path.
+
+### 4. Files to study
+dashboard/engineering_assistant.py; dashboard/vehicle_3d_workspace.py; app/public_samples.py;
+app/investigation.py; app/agents.py; app/resolution.py; tests/unit/test_engineering_assistant.py;
+tests/live/test_investigation_live.py.
+
+### 5. Important functions/classes
+finding_links, render_engineering_assistant, _inspect, SceneNode, LLMInvestigator, ToolCall,
+LLMMapper and LLMRepairPlanner. Read contracts and validation before provider calls.
+
+### 6. Data flow
+Packaged report + scene records -> explicit links -> UI selection -> inspector.
+Live request -> extracted intent -> validated tool plan -> bounded deterministic evidence -> cited report
+-> separate authorized human review. Model text never becomes an approval identity.
+
+### 7. Concepts first
+JSON versus schema validation; provenance; tool orchestration; bounded retries; evidence grounding;
+callbacks/session state; local tests versus live provider, database and hosted acceptance.
+
+### 8. Four safe exercises
+1. Trace one drift finding to its visible record and explain why an out-of-variant ID is excluded.
+2. Remove a node's record in a copied test and verify it loses its selectable link.
+3. Read the failed live assertion and distinguish absent evidence from a compatibility failure.
+4. Run mocked investigation tests and explain why passing mocks cannot establish local-model success.
+These are proposed exercises, not claims of completed user work. Do not use private data or credentials.
+
+### 9. Interview questions and answers
+- **Beginner: Is this public panel a chatbot?** No; it presents hashed offline examples with explicit labels.
+- **Intermediate: Why does valid JSON not prove valid planning?** Pydantic also checks tool names,
+  arguments and cross-field invariants required by the executor.
+- **Architecture: Who decides compatibility?** Deterministic engineering rules, not graph reachability or
+  a model's prose. Human acceptance of a recommendation still does not authorize publication.
+- **Debugging: What caused this live failure?** No evidence was retrieved. Separate extraction passed,
+  separate planning failed validation. The exact rejected field/model cause is unproven without raw
+  rejected structured output; do not overstate diagnosis.
+- **Trade-off: Why link findings instead of recommendations?** The existing projection explicitly maps
+  findings to records but has no per-recommendation association.
+- **Testing: What passed?** 190 selected local regressions and 78 assistant/public/comparison tests;
+  the actual live smoke failed. No new hosted/browser/database acceptance is implied.
+
+### 10. Explain independently
+Draw both paths, explain structured validation and provenance, show where model execution stops and
+human authorization begins, and honestly distinguish implemented UI, mocked verification, failed live
+acceptance and remaining work. Development is AI-assisted; no independent authorship/mastery is claimed.
+
+
+## Phase 5 continuation learning summary — 2026-12-01
+
+### 1. What we built
+Explicit planner/extraction contract guidance, shared bounded LLM settings, a safe opt-in planner diagnostic,
+new actual-provider acceptance cases and strict regressions. Live outcomes are recorded separately;
+writing this explanation does not mark Phase 5 complete.
+
+### 2. Why
+The model reproduced a dataset verify call carrying a component ID. Pydantic correctly rejected it,
+but the old diagnostic hid the location. Mapping/repair also ignored investigation's configured limits,
+so their actual CPU-local requests timed out with fixed 45-second SDK settings and a retry.
+
+### 3. How it works step by step
+A generated synthetic request becomes extracted targets/needs. Planning sees that intent, existing
+evidence, attempts/outcomes and remaining bounds. Pydantic validates both fields and combinations.
+Only valid calls run deterministic tools. Their evidence IDs/provenance feed report construction.
+Synthesis chooses citations, which Python checks independently. Human authorization stays separate.
+
+### 4. Files to study
+app/investigation.py; app/llm_config.py; app/agents.py; app/resolution.py;
+scripts/diagnose_investigation_planner.py; tests/unit/test_investigation_llm.py;
+tests/unit/test_llm_config.py; tests/unit/test_investigation_diagnostics.py;
+tests/live/conftest.py; tests/live/test_phase5_acceptance.py; tests/live/test_investigation_live.py.
+
+### 5. Important functions and classes
+ToolCall.arguments, Decision, InvestigationState, LLMInvestigator.extract/decide/_structured,
+execution_settings, mapping_graph, LLMRepairPlanner.propose, resolution.propose,
+response_structure and validation_details. Read their contracts before studying model responses.
+
+### 6. Data flow
+LangGraph nodes return dictionary updates. The workflow explicitly appends plan/evidence history;
+there is no automatic list append in the state declaration. Intake -> planning -> tool -> review repeats
+within bounds, then finalize -> synthesis. Invalid plans go to a partial report without running the call.
+Model text never becomes an approval identity, database mutation or engineering permission.
+
+### 7. Prerequisites
+Python dictionaries/lists, JSON, Pydantic field versus cross-field validation, JSON schema limitations,
+state-machine routing, HTTP timeouts/retries, immutable copies, evidence provenance and authorization.
+Valid JSON does not imply a valid tool call; a typed call does not imply engineering compatibility.
+
+### 8. Five safe exercises
+1. Replay the recorded verify-plus-entity object in a unit test and inspect location calls[0].
+2. Compare ToolCall.model_json_schema() with ToolCall.arguments; identify the missing cross-field rule.
+3. Trace one evidence ID through the live smoke's recorded call and citation, without using private data.
+4. Set an out-of-range timeout in a monkeypatched test and verify rejection before any network call.
+5. Use the diagnostic sanitizer on a fake extra key and free text; confirm neither appears in its output.
+These are proposed exercises, not claims of user completion or independent authorship.
+
+### 9. Interview questions and accurate answers
+- **What was the rejected field?** A real reproduction returned entity_id=F0000-brake on verify inside
+  calls[0]. The dataset-tool validator rejected that argument combination. The original raw response
+  was not retained, so do not claim it was recovered.
+- **Was JSON parsing broken?** The reproduced object could be parsed, but violated a Python semantic
+  invariant absent from generated JSON schema. Prompt guidance needed to state that invariant.
+- **Why not silently remove entity_id?** That would disguise an invalid model action. Keep rejection and
+  make the prompt explain the existing contract.
+- **How does LangGraph share evidence?** Nodes return named state updates; this implementation explicitly
+  copies/appends evidence and attempts, then routes based on pending calls and limits.
+- **Why did mapping/repair time out despite timeout=120 configuration?** Their wrappers hardcoded 45 seconds
+  and one SDK retry. Shared execution_settings now validates and applies the same bounded settings.
+- **Does ACCEPT or validated reasoning authorize an engineering change?** No. Recommendation review,
+  deterministic engineering validation and authenticated promotion are separate gates.
+- **What does a live failure prove?** Only its observed outcome under recorded settings. A timeout is not
+  proof of an invalid schema or permanent model incapability, and passing one synthetic case is not
+  proof of all records, models, production or hosted authentication.
+
+### 10. Explain without Codex
+Draw the state/evidence flow, reproduce the exact validator rejection, explain the smallest prompt/config
+corrections, distinguish model-generated proposals from deterministic facts and authorization, and read
+the recorded successes/failures without overstating coverage. This remains AI-assisted development.
+
+
+### Phase 5 additional interview lesson: configuration versus wire behavior
+
+**Why can a configured token cap fail to reach a provider?** The installed LangChain client rewrites
+max_tokens to max_completion_tokens, while the matching Ollama 0.40.18 source accepts max_tokens.
+An explicit compatible-provider setting now supplies the same bounded cap in the final request body.
+The SDK wire test verifies the serialized payload without a network call. This is a mocked transport
+regression, not live inference. Live truncation testing is separately recorded.
+
+**Exercise:** compare execution_settings(), ChatOpenAI's payload and the MockTransport-captured body.
+Explain why a constructor-argument assertion alone cannot establish server-side enforcement. Do not
+print headers, credentials or private engineering data. This is a proposed exercise, not completed work.
+
+
+### Phase 5 measured continuation outcome
+
+Phase 5 remains **incomplete**. Final actual Ollama llama3:latest run: **4 passed, 3 failed in691.61s**.
+Lookup/evidence/grounded synthesis, blocked design escalation, fail-closed transport and actual128-token
+truncation rejection passed. Dataset verification planning returned no calls; mapping (two attempts)
+and source restoration timed out. A typed plan can still fail its engineering objective. Escalation passed
+the safety boundary, not recommendation quality: unsupported unnecessary actions remained blocked.
+
+Full unit regression: **812 passed**; later focused regressions: **84 passed**; Ruff, scoped Mypy49 files
+and dependency checks passed. Counts overlap and are not live/cloud acceptance. Exact sanitized outputs
+and timings: [Phase 5 live evidence](evidence/phase5_live_acceptance.json). No new model was installed;
+manual candidate setup remains unverified. No Phase 6, commit, push or deployment.
+
+
+
+Final diagnostic closeout: added a mocked initialization-failure check so misconfigured provider errors
+cannot dump their exception messages from the standalone diagnostic. Final focused run: **85 passed in
+3.82s** (supersedes the 84-test checkpoint above); no new inference. Full unit result remains812 from
+the earlier recorded run, not an invented combined total. The additional test-only cases and diagnostic
+startup sanitization were covered by the focused run. Application/provider implementation was unchanged.
+
+
+## Phase 5 finalization study handover — 2026-12-02
+
+### 1. Complete investigation workflow
+Start with the generated synthetic baseline and a request. app/investigation.py builds an
+EngineeringTools snapshot and runs intake -> planning -> tool -> review, then finalize -> synthesis.
+The successful live report and exact evidence path are saved in the closure evidence, not represented
+as mocked or archived execution. Public examples remain explicitly precomputed.
+
+### 2. Extraction and planning
+LLMInvestigator.extract returns identifiers and requested needs. decide sees those needs, existing
+evidence, prior attempts, unavailable entities and remaining bounds. The correction explains that
+missing verification requires verify even without an entity ID; a component read is not verification.
+Existing findings are inconsistencies to report, not permission to call the configuration compatible.
+
+### 3. Tool calls and Pydantic
+JSON is a format, not proof of a valid action. ToolCall checks fields, enums and bounds and rejects
+invalid combinations: verify with entity_id is forbidden. Extra fields cannot smuggle an approval.
+Decision must explicitly contain calls. Model output never executes Python code.
+
+### 4. Evidence and provenance
+EngineeringTools invokes existing read-only record, dependency, twin and verification functions.
+Results receive evidence IDs and classifications. Provenance paths identify their source. A failed
+lookup or provider request remains missing/unavailable evidence; it is not a successful engineering fact.
+
+### 5. LangGraph state
+InvestigationState is a dictionary of named values. Nodes return updates; list histories are explicitly
+copied/appended by this implementation. Routing depends on pending calls, outcomes and bounds, rather
+than trusting an LLM statement that work was completed. Do not confuse a valid empty plan with task success.
+
+### 6. Mapping and restoration
+app/agents.py runs profile -> propose -> validate -> retry or human review. The deterministic versioned
+mapper remains available by explicit selection. app/resolution.py performs a direct provider call;
+it is not its own LangGraph graph. Restoration uses authoritative source-field values in a detached
+candidate, then existing service validation and human-decision gates. A live timeout is not proof of
+wrong mapping values: no response reached validation.
+
+### 7. Grounded synthesis
+The model chooses citations. Python checks evidence IDs, pointers and categories and renders exact
+cited facts. Connectivity is potential exposure, not incompatibility. No evidence means no grounded
+reasoning claim. Hidden provider reasoning is not collected or displayed.
+
+### 8. Failures and bounded retries
+app/llm_config.py validates SDK timeouts, retries and token caps. Ollama's max_tokens wire option is
+explicit; other providers retain their defaults. SDK retries and graph attempts are separate budgets.
+This release stops tuning after at most two corrected attempts per remaining capability. Keep failures
+and timings, never replace them with fabricated fallback success.
+
+### 9. Deterministic authority
+verify() checks the existing engineering rules. The core live test independently verifies its baseline
+and labels that test-harness step honestly; the lookup agent did not invoke verify. The separate
+dataset-plan test did invoke the actual verify tool. Neither demonstrates physical vehicle safety.
+
+### 10. Human boundaries
+Reports require human review. resolution.propose leaves blocked design choices unchanged;
+MigrationService.decide_repair rejects approval of blocked proposals. Authenticated review and promotion
+remain separate server-side gates, including fresh validation and staging/publication integrity. AI
+recommendation acceptance is not permission to publish an engineering change.
+
+### Study order and exercises
+Study dictionaries/JSON, Pydantic field and cross-field checks, state routing, HTTP budgets, evidence
+citations, then authorization. Read app/investigation.py, app/agents.py, app/resolution.py,
+app/llm_config.py, tests/live/test_investigation_live.py and tests/live/test_phase5_acceptance.py.
+
+1. Reproduce the invalid verify/entity_id combination in a unit test and explain why it is rejected.
+2. Trace the closure report's evidence ID from tool result to rendered citation.
+3. Compare the missing-verification plan with the earlier empty-plan failure; explain the prompt correction.
+4. Run the deterministic mapping/source-restoration tests without a provider and explain their limits.
+5. Read the recorded blocked-plan replay test and explain why an approve request still fails.
+
+These are suggested synthetic-data exercises, not completed user work or independent authorship claims.
+
+### Interview questions
+- **Why not equate valid JSON with success?** Typed, semantically valid calls can still fail to retrieve
+  requested evidence; the acceptance test checks actual actions, results and grounding.
+- **Why not increase timeouts indefinitely?** That hides an unreliable release capability and exhausts
+  execution budgets. Record the model/configuration limit and retain explicit deterministic modes.
+- **What caused the restoration bottleneck?** Earlier failures occurred inside the provider request,
+  before source application; it is not a LangGraph restoration loop or database retrieval delay.
+  Exact server-side generation/queue contributions were not measured.
+- **Who authorizes change?** Authenticated humans through existing backend gates; neither confidence,
+  graph connectivity, a passed simulation nor an AI recommendation grants that authority.
+- **What should you explain independently?** Draw request -> typed plan -> deterministic evidence ->
+  checked citation -> report -> separate human review, and distinguish local, live, historical and
+  hosted-unverified results. Development is AI-assisted.
+
+
+
+### Phase 5 release disposition — 2026-12-02
+
+Phase5 is finalized **LIMITED for portfolio demonstration**, under the user's bounded-finalization
+criterion; this supersedes the earlier keep-tuning/full-acceptance gate, not the recorded history.
+The whole AI system is not fully accepted. Core lookup/report/grounding and dataset verification passed
+actual Ollama acceptance. Mapping remains UNSUPPORTED after two corrected120s attempts. Restoration
+remains UNSUPPORTED after a timeout and a typed but semantically unsafe, blocked plan. No further tuning
+or model/provider changes for this release.
+
+The model's last restoration confused affected software/variant IDs with authoritative source records.
+Pydantic accepted the shape, but the escalation flag blocked application; replay tests prove unsupported
+actions also get rejected when that flag is counterfactually cleared. This is not live repair success.
+The deterministic mapper and source-restoration modes remain explicit choices, not fabricated LLM fallback.
+
+Main live batch:5 passed/2 failed in788.17s; final unchanged restoration retry:1 failed in101.81s.
+Full unit suite:817 passed in149.60s with2469 existing mongomock deprecation warnings; focused136 passed
+in8.38s; Ruff, Mypy49 files and dependency checks passed. These are distinct, overlapping verification
+scopes, not a combined pass count or hosted/real-MongoDB acceptance.
+
+See [closure evidence](evidence/phase5_closure_acceptance.json) for the complete actual report, evidence
+path, model responses, prompt character counts, timings and validation results. Character counts are not
+token counts; timed-out calls provide no response to validate. Exact server generation/queue contribution
+was not measured. The independent core-baseline verify() check is labelled test-harness verification;
+the lookup agent invoked component, while the separate dataset test invoked the actual verify tool.
+
+All previous results remain historical. No secrets, raw provider headers or hidden reasoning are recorded.
+No commit, push or deployment. Phase6 needs separate approval; the next action is review of the exact
+24-file proposed milestone inventory in PROJECT_PROGRESS.md, not another model installation or tuning run.

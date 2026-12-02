@@ -1,0 +1,42 @@
+{
+  "model": "llama3:latest",
+  "provider": "local Ollama",
+  "stage": "original planning",
+  "sdk_validation": [
+    {
+      "location": [
+        "calls",
+        0
+      ],
+      "type": "value_error",
+      "input_structure": {
+        "tool": "verify",
+        "entity_id": "F0000-brake",
+        "other_variant": null,
+        "max_depth": 20,
+        "max_entities": 1000
+      }
+    }
+  ],
+  "error": "ValidationError; validation_types=value_error; invalid_configuration_or_structured_response",
+  "validation": [
+    {
+      "location": [
+        "calls",
+        0
+      ],
+      "type": "value_error",
+      "input_structure": {
+        "tool": "verify",
+        "entity_id": "F0000-brake",
+        "other_variant": null,
+        "max_depth": 20,
+        "max_entities": 1000
+      }
+    }
+  ],
+  "elapsed_seconds": 86.375,
+  "interpretation": "Reproduction using the previous saved synthetic planning context, not recovery of the unretained original response. calls[0] violates ToolCall.arguments: dataset verify forbids entity_id.",
+  "constraint": "Dataset tool does not accept an entity identifier",
+  "synthetic_only": true
+}

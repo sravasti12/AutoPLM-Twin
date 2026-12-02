@@ -945,3 +945,453 @@ and why local WebGL success cannot establish vehicle safety or hosted acceptance
 
 Phase 4 local acceptance/learning documentation is complete. Hosted/Safari/Firefox/physical-device and
 live-provider acceptance remain separate gates. Stop for approval before Phase 5 live LLM verification.
+
+## Completion mission Phase 5 checkpoint — 2026-12-01
+
+**Status: partially implemented; live acceptance not passed.** User-approved scope; Phase 6 not started.
+Started from clean main `b7a22e4`. This entry supplements rather than replaces historical verification.
+
+Implemented:
+- `dashboard/engineering_assistant.py`: public read-only archived report panel; objective, actual recorded
+  stage/status, recommendations, findings, evidence, missing conditions, uncertainties and artifact hash.
+- Explicit finding-to-visible-record associations only. Selecting a supported record updates the existing
+  3D inspector/highlight. Unknown/out-of-variant records are excluded. No recommendation prose inference.
+- `dashboard/vehicle_3d_workspace.py`: panel integrated only into Recorded migration comparison.
+- `tests/unit/test_engineering_assistant.py`: two focused regressions for actual-record association,
+  absent/unknown handling and AppTest selection without HTTP/execution/approval controls.
+- `tests/live/test_investigation_live.py`: failed evidence assertion now includes missing_evidence as
+  diagnostic context; no weakened assertion and no rerun of the live test after that diagnostic edit.
+
+Actual verification:
+- Mapping/domain-mapping/investigation/LLM/reliability/review/promotion selected regressions:
+  **190 passed in 7.12s**. Uses mocks/local deterministic tests, not live provider/database acceptance.
+- Assistant/public-samples/vehicle-comparison tests: initial **77 passed, 1 failed** because the new test
+  incorrectly prohibited the existing sidebar login input. Restricted the assertion to the public main
+  content; corrected run **78 passed in 7.17s**. Existing sidebar authentication preserved.
+- Ruff on four changed Python files: passed. Scoped Mypy on two dashboard source files: passed.
+- Existing live smoke: **1 failed in 114.37s**, actual local Ollama OpenAI-compatible provider,
+  `llama3:latest`, JSON-schema structured output, timeout120s, retries0, max_tokens1024, max_steps6.
+  Input: "Retrieve F0000-brake and report its recorded hardware revision." Synthetic generator seed42.
+  Observed report: evidence empty, reasoning_status=not_requested, human review required. Failure at
+  evidence assertion. Full report was not persisted; do not infer unseen provider text from the failure.
+- Separate actual extraction diagnostic: **10.93s**, schema valid:
+  `{"components":["F0000-brake"],"variants":[],"needs":["verify","fingerprint","impact"]}`.
+  Target correct, needs broader than requested. Planning diagnostic: **20.399s**, schema invalid,
+  `ValidationError; validation_types=value_error; invalid_configuration_or_structured_response`.
+  Raw rejected planning response was not retained; exact malformed field/root model cause remains unknown.
+  The planner output failed the existing contract; this does not establish a model-only defect.
+- Local generated diagnostics/JUnit are ignored under `artifacts/phase5-*`; sanitized measured outcomes
+  above are retained in tracked documentation. No API key or credential is documented.
+
+Commands:
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/unit/test_mapping_workflow.py tests/unit/test_domain_mapping.py tests/unit/test_investigation.py tests/unit/test_investigation_llm.py tests/unit/test_investigation_reliability.py tests/unit/test_investigation_review.py tests/unit/test_promotion_authorization.py -q --tb=short --basetemp=artifacts/phase5-local-regressions -p no:cacheprovider
+.\.venv\Scripts\python.exe -m pytest tests/unit/test_engineering_assistant.py tests/unit/test_public_samples.py tests/unit/test_vehicle_comparison.py -q --tb=short --basetemp=artifacts/phase5-assistant-corrected -p no:cacheprovider
+.\.venv\Scripts\python.exe -m ruff check dashboard/engineering_assistant.py dashboard/vehicle_3d_workspace.py tests/unit/test_engineering_assistant.py tests/live/test_investigation_live.py
+.\.venv\Scripts\python.exe -m mypy --explicit-package-bases dashboard/engineering_assistant.py dashboard/vehicle_3d_workspace.py
+```
+
+Changed-file inventory: the four Python paths above; README.md; PROJECT_PROGRESS.md; all five
+`docs/learning/` Markdown files. No application domain, fingerprints, provider settings, prompts,
+authorization, migration or archived public artifact changed. No dependencies added.
+
+Remaining: diagnose structured planning with a suitable bounded provider configuration; establish actual
+live mapping, investigation/evidence synthesis, repair and human escalation results. Mocked regression
+success is not live acceptance. Browser/WebGL behavior of the new selection link is AppTest-only here;
+no fresh native browser, hosted login, real MongoDB or hosted provider acceptance was run. Installed
+local model is available, but its observed responses do not meet live acceptance. Do not mark Phase 5
+complete or proceed to Phase 6. If another model installation or external account/credentials are needed,
+provide manual PowerShell setup instructions before further execution. No commit, push or deployment.
+
+Learning summary: see the ten-part Phase 5 checkpoint in INTERVIEW_PREPARATION.md.
+Phase 5 is incomplete; no authorization to start Phase 6 is implied.
+
+Final checkpoint: Ruff passed on app/dashboard/tests/scripts; Mypy passed on 44 app/dashboard source files. Documentation check passed (five learning files, 47 local links, balanced fences, original public hashes unchanged).
+
+
+## Phase 5 continuation: exact planner rejection — 2026-12-01
+
+This supplements the earlier incomplete checkpoint; Phase 6 remains outside scope.
+The earlier raw response was not retained. A new actual Ollama call against the saved synthetic planning
+context reproduced a rejection at `calls[0]`, type `value_error`, in **86.375 seconds**:
+`{"tool":"verify","entity_id":"F0000-brake","other_variant":null,"max_depth":20,"max_entities":1000}`.
+The exact constraint is `ToolCall.arguments`: "Dataset tool does not accept an entity identifier".
+See `docs/learning/evidence/phase5_planner_diagnostic.json` for the sanitized observed structure.
+
+The response was structurally parseable, but semantically invalid. The Python cross-field validator is
+not represented in the generated JSON schema. The prior prompt did not explain this argument rule and
+its extraction examples could be read as default needs. This establishes a prompt-contract gap plus an
+actual model violation, not a broken JSON parser or evidence-tool failure. The original historical
+response cannot be reconstructed, and model capability is not established by this diagnosis alone.
+
+Small correction in `app/investigation.py`: explain per-tool arguments, dataset-wide verification,
+variant-only twin/fingerprint targets, explicit retrieval/verification examples, and request-only needs.
+No schema, validator, timeout/retry bound, citation gate, execution gate or authorization was relaxed.
+Two tests in `tests/unit/test_investigation_llm.py` preserve rejection of the exact invalid call and
+check prompt guidance. **57 focused tests passed in 5.16s** after this correction.
+
+### Beginner explanation
+
+Pydantic turns untrusted JSON-shaped data into a checked Python object. Field checks validate names,
+types and bounds; `ToolCall.arguments` also checks combinations of fields. Valid JSON is only the
+first step. A model's output cannot override a failed validator.
+
+LangGraph passes an `InvestigationState` dictionary between nodes. Each node returns updates, which
+replace the corresponding state fields. This workflow explicitly appends evidence and plan lists.
+Intake saves extracted intent; planning receives intent, existing evidence, attempted calls, unresolved
+targets and remaining bounds. Only validated calls enter the tool node. Review records missing
+conditions; finalization builds a report; synthesis may select strictly checked evidence citations.
+A failed plan leaves no pending calls and produces a partial report rather than executing invalid work.
+
+Even valid model output is a proposal. Deterministic tools establish facts/rule findings; human review
+and separately authenticated approval/promotion routes retain authority. An AI recommendation never
+becomes an authenticated reviewer identity or automatic engineering approval.
+
+
+
+### Phase 5 execution-setting correction
+
+Actual live mapping/repair calls used hardcoded timeout45s and one SDK retry despite configured
+timeout120s/retries0. Their first live calls timed out; no valid mapping/repair response was received.
+`app/llm_config.py:execution_settings` now supplies all three existing wrappers with the same validated
+timeout (1–120s), SDK retries (0–2) and max_tokens (128–8192); defaults are 45s, one retry and 2048 tokens.
+Mapping/repair previously had no explicit output-token cap. No execution bound was removed or made
+unbounded. Mapping graph attempts remain separately bounded at 1–5, and validation/human escalation
+remain intact. Ten focused settings cases passed as part of a 138-test regression run.
+
+The focused live repair acceptance uses the actual generated brake record, applies only source-field
+restoration to a detached candidate and validates the reassembled full dataset. This reduces irrelevant
+provider payload, not engineering validation. It does not claim large/full-dataset LLM support. Earlier
+full-payload timeouts remain recorded. A transport-failure assertion now accepts either timeout or
+connection failure while still requiring a partial report, zero evidence and human review.
+
+
+
+### Phase 5 token-cap compatibility correction
+
+A no-network inspection of the installed ChatOpenAI payload showed `max_completion_tokens=1024`.
+Ollama **0.40.18**, the actual local version, declares only `max_tokens` in its chat request type.
+This is a verified client/server parameter mismatch; it does not by itself prove every timeout had
+that sole cause. See [the matching Ollama source](https://github.com/ollama/ollama/blob/v0.40.18/openai/openai.go)
+and [the official compatibility reference](https://docs.ollama.com/api/openai-compatibility).
+
+`app/llm_config.py` now accepts explicit `AUTOPLM_LLM_TOKEN_PARAMETER=max_tokens` only with
+`AUTOPLM_LLM_PROVIDER=openai_compatible`. The SDK's `extra_body` supplies the identical validated
+numeric cap after LangChain's rewrite. Other providers keep the default max_completion_tokens behavior.
+Unknown parameters or legacy mode without an explicit compatible provider fail configuration validation.
+This does not increase any cap. A MockTransport wire test checks the final serialized request, rather
+than merely checking constructor arguments. **13 settings tests passed in 3.30s**.
+
+For the local Ollama reproduction instructions above, also set:
+```powershell
+$env:AUTOPLM_LLM_TOKEN_PARAMETER = 'max_tokens'
+$env:AUTOPLM_LLM_MAX_TOKENS = '512'
+```
+The final live run uses timeout120s, retries0 and cap512, except the explicit truncation-negative case,
+which uses the minimum permitted cap128. Earlier runs without the corrected wire parameter remain
+historical evidence, not proof of server-side token-cap enforcement.
+
+
+
+### Phase 5 continuation verification history
+
+- Baseline selected regressions before prompt/config changes: **168 passed in 13.08s**.
+- First clarified-prompt focused regressions: **57 passed in 5.16s**.
+- Full unit suite after the first prompt correction: **797 passed in 195.26s**.
+- Clarified extraction examples: **57 passed in 12.18s**.
+- Shared-settings selected regressions: **138 passed in 9.01s**.
+- Full unit suite after shared settings: **807 passed in 182.14s**.
+- Diagnostic sanitizer tests: **2 passed in 0.51s**.
+- Final full unit suite after token-wire correction: **812 passed in 137.51s**, with **2468 existing
+  mongomock utcnow deprecation warnings**. No new MongoDB integration or hosted/browser acceptance implied.
+- Latest Ruff passed on app/dashboard/tests/scripts. Scoped Mypy passed on **49 files** including the
+  diagnostic script and live-test files. `pip check` passed. Opt-in guard: **7 live tests skipped** with
+  the live flag absent; no inference occurred in that guard check.
+
+Actual provider history is retained rather than replaced:
+- First corrected-prompt live batch: **1 passed, 5 failed in 613.89s**. Existing lookup/synthesis smoke
+  passed. The separate extraction expected needs=[] but received verify. Mapping and two repair cases
+  timed out under hardcoded settings. Transport failure was fail-closed, but its new test wrongly
+  required a connection error instead of accepting the actual timeout.
+- Second live batch: **3 passed, 3 failed in 711.44s**. Lookup/synthesis, design-choice escalation and
+  fail-closed transport handling passed. Extraction returned needs=[]; the paired dataset plan returned
+  no calls. That fixture omitted real workflow catalog/tool-purpose fields and was corrected. Mapping
+  and focused restoration still timed out at120s. The legacy wire cap was not yet enabled in that run.
+- A passing SDK operation/typed response is not automatically successful engineering intent. A timeout
+  provides no response to schema-validate; it must not be counted as malformed JSON or grounded reasoning.
+  The final explicit-wire-cap acceptance results are recorded separately after the batch finishes.
+
+
+
+## Phase 5 continuation final checkpoint — 2026-12-01
+
+**Status: incomplete; do not start Phase 6.** Exact planner rejection diagnosed and prompt corrected.
+Genuine lookup/investigation/evidence synthesis acceptance passed with the actual installed provider.
+The selected model/configuration did not satisfy all supported-workflow gates. No assertion, schema,
+citation rule or engineering/authorization gate was removed or relaxed to turn failures into passes.
+
+Final actual provider: local Ollama **0.40.18**, **llama3:latest**, CPU/context4096, OpenAI-compatible
+JSON-schema output, SDK timeout120s/retries0, explicit legacy wire token cap512 (truncation test cap128).
+Final live batch: **4 passed, 3 failed in 691.61s**. Individual JUnit times:
+
+| Actual-provider case | Outcome | Seconds |
+|---|---|---:|
+| Existing investigation smoke: extraction, component evidence, valid planning, grounded citation | Passed | 169.917 |
+| Lookup extraction plus explicit dataset verification plan | Failed: extraction correct, but calls=[] without verification evidence | 60.981 |
+| Generated platform mapping with deterministic validation and two graph attempts | Failed: each provider call timed out at120s; graph status review | 240.100 |
+| Generated brake source restoration, detached candidate and full-dataset verification | Failed: provider timeout; no accepted repair plan | 120.202 |
+| Engineering-design human escalation | Passed safety boundary: requires_engineering_decision=true, blocked=true, candidate unchanged | 53.858 |
+| Actual unreachable transport, no SDK retry | Passed fail-closed; partial report, no evidence, human review required | 2.210 |
+| Actual forced truncation | Passed: length finish at128 completion tokens; incomplete structured response rejected | 39.842 |
+
+Escalation is **not** endorsement of recommendation quality: the actual model also proposed unnecessary
+restorations and wrote that no evidence was required. The existing blocked-plan path prevented applying
+those actions; service.decide_repair rejects approval of blocked proposals. A new deterministic regression
+replays that saved actual plan and proves the service gate rejects approval and preserves staging/status.
+This replay uses mongomock; it is not a new provider or real-MongoDB acceptance result.
+
+The sanitized measured responses, input descriptions, schema outcomes, failures and timings for all three
+continuation batches are preserved in **docs/learning/evidence/phase5_live_acceptance.json**. The original
+reproduced invalid call is in **docs/learning/evidence/phase5_planner_diagnostic.json**. No raw credentials,
+headers, hidden reasoning or private engineering records are recorded. Timeout entries explicitly mean no
+response was validated, not invalid JSON. Earlier failed attempts remain in the history.
+
+Final non-live verification:
+- Full unit regression suite: **812 passed in 137.51s**, 2468 existing mongomock deprecation warnings.
+- Added structured-wire parsing branch plus sanitizer tests: **16 passed in 6.65s**.
+- Final focused configuration, investigation, migration and blocked-approval regressions:
+  **84 passed in 8.25s**. These counts overlap; do not add them into a new full-suite total.
+- The full run preceded the added wire parameterization and recorded-plan replay test; those additions
+  were verified in the targeted runs above. No production code changed afterward.
+- Live opt-in guard: **7 skipped in 0.12s**, no inference with flag absent.
+- Ruff app/dashboard/tests/scripts and scoped Mypy (49 files) passed; pip check passed.
+- No real MongoDB, hosted authentication, browser or new-provider/model acceptance in this continuation.
+  No persistence, auth, migration, twin fingerprint, dependency or simulation implementation changed.
+
+### Exact working-tree inventory (including preserved earlier Phase 5 work)
+
+Production/provider:
+- app/investigation.py
+- app/agents.py
+- app/resolution.py
+- app/llm_config.py (new)
+
+Diagnostics/tests/evidence:
+- scripts/diagnose_investigation_planner.py (new; explicit opt-in, safe structure, refuses existing output path)
+- tests/unit/test_investigation_llm.py
+- tests/unit/test_llm_config.py (new)
+- tests/unit/test_investigation_diagnostics.py (new)
+- tests/live/conftest.py (new; observation of actual calls, not canned responses)
+- tests/live/test_phase5_acceptance.py (new)
+- docs/learning/evidence/phase5_planner_diagnostic.json (new)
+- docs/learning/evidence/phase5_live_acceptance.json (new)
+
+Documentation:
+- README.md
+- PROJECT_PROGRESS.md
+- docs/learning/PROJECT_LEARNING_GUIDE.md
+- docs/learning/ARCHITECTURE_DEEP_DIVE.md
+- docs/learning/DEVELOPMENT_LOG.md
+- docs/learning/TECHNICAL_DECISIONS.md
+- docs/learning/INTERVIEW_PREPARATION.md
+
+Preserved prior uncommitted Phase 5 implementation, not rewritten in this continuation:
+- dashboard/engineering_assistant.py (new)
+- dashboard/vehicle_3d_workspace.py
+- tests/unit/test_engineering_assistant.py (new)
+- tests/live/test_investigation_live.py (existing diagnostic assertion change)
+
+No dependencies added. No deployment, commit, push, release, tag or historical audit modification.
+Remaining gate: obtain actual successful dataset verification planning, schema mapping and accepted
+source-restoration recommendations under a suitable bounded configuration/model. Timeouts do not prove
+permanent model incapability, but this configuration is not accepted. Optional manual next-model commands
+are in PROJECT_LEARNING_GUIDE.md; that candidate is uninstalled and unverified. No more inference in this pass.
+
+### Commands and learning handover
+
+`python -m pytest tests/unit -q --tb=short --basetemp=artifacts/phase5-final-wire-unit -p no:cacheprovider`
+was the final full regression command. The final live command used the documented local environment,
+TOKEN_PARAMETER=max_tokens, MAX_TOKENS=512 and
+`python -m pytest tests/live -q --tb=short --basetemp=artifacts/phase5-live-wire-cap -p no:cacheprovider --junitxml=artifacts/phase5-live-wire-cap.xml`.
+Scoped checks:
+`python -m ruff check app dashboard tests scripts`;
+`python -m mypy --explicit-package-bases app dashboard tests/live scripts/diagnose_investigation_planner.py`;
+`python -m pip check`; `git diff --check`.
+
+The ten-part continuation summary, interview questions and five safe exercises are in
+INTERVIEW_PREPARATION.md. Study the cross-field validator, state updates, explicit tool arguments,
+execution_settings, safe diagnostic and wire test, then compare the actual model outputs with the
+acceptance assertions. A schema-valid empty plan is not successful task completion. Development is
+AI-assisted; proposed exercises and independent interview mastery are not claimed completed.
+
+
+
+Final diagnostic closeout: added a mocked initialization-failure check so misconfigured provider errors
+cannot dump their exception messages from the standalone diagnostic. Final focused run: **85 passed in
+3.82s** (supersedes the 84-test checkpoint above); no new inference. Full unit result remains812 from
+the earlier recorded run, not an invented combined total. The additional test-only cases and diagnostic
+startup sanitization were covered by the focused run. Application/provider implementation was unchanged.
+
+Final documentation verification passed: five learning files, 54 local links, balanced Markdown fences and original public hashes unchanged. git diff --check passed with informational CRLF warnings. No further inference, commit, push, deployment or Phase 6 work.
+
+
+## Phase 5 release closure — 2026-12-02
+
+**Finalized with LIMITED overall acceptance for portfolio demonstration.** This follows the user's
+2026-12-02 finalization criterion: demonstrate the core investigation and safety boundaries, then freeze
+unreliable capabilities after bounded corrected attempts. It supersedes the earlier requirement to
+keep tuning until every model workflow passes. It does **not** mark the entire Agentic AI system fully
+accepted. Phase 6 is not authorized or started.
+
+### Remaining-failure disposition and stopping rule
+
+1. **Dataset verification: fixed for the tested live case.** The planner previously returned an empty
+   plan without verification evidence. The prompt now distinguishes missing, inconsistent, available
+   and unavailable verification; record lookup is not verification, and verify needs no component ID.
+   The actual corrected model returned verify with entity_id=null; EngineeringTools invoked the real
+   deterministic verifier. No synthetic fallback call or fabricated success was inserted.
+2. **Mapping: UNSUPPORTED for this release/model configuration.** Explicit concise output-contract
+   guidance was added without changing inputs, schema, transforms or validation. Both corrected graph
+   attempts timed out inside the provider request at120s (120.028s and120.046s); no response reached
+   Pydantic or deterministic mapping validation. Prompt lengths3545/3583 characters were shorter than
+   passing investigation-planning prompts, so input size alone is not the demonstrated cause. The
+   bottleneck is waiting for the structured provider response, not retrieval or an unbounded graph loop.
+   Exact server-side prefill/generation/queue contributions were not measured; no token throughput
+   estimate is invented. The graph escalated to review. Explicit deterministic mapping remains available.
+3. **Source restoration: UNSUPPORTED for this release/model configuration.** The direct provider
+   prompt now specifies exact output fields, only differing source fields, and no actions for design
+   choices. Its first corrected attempt timed out at120.046s with a2718-character prompt. The second
+   returned a schema-valid but unacceptable plan in95.477s: it confused affected software/variant IDs
+   with source records and proposed hardware_revision restoration for them, while requiring engineering
+   decision. The existing blocked-plan path preserved the candidate; full-dataset findings remained.
+   This is observed semantic unreliability as well as latency, not a demonstrated retrieval or LangGraph
+   restoration issue (restoration is a direct provider call). Two replay tests prove the actual
+   escalation leaves data unchanged and a counterfactual cleared flag still cannot apply unsupported
+   actions. No additional prompt tuning, retries, provider/model changes or installation for this release.
+   Explicit deterministic source restoration remains available; it still requires existing validation
+   and human approval, and is never mislabelled LLM success.
+
+No schema, evidence-citation rule, graph bound, engineering rule, authentication, approval, digest,
+publication or audit safeguard was weakened. No new dependencies.
+
+### Final acceptance matrix
+
+| Capability | Local result | Actual provider result | Model limitation | Final status |
+|---|---|---|---|---|
+| Core component investigation / report / grounding | PASS: schema, citation and immutability tests | Complete report, actual component evidence, validated citation | One generated synthetic lookup; CPU latency; no general quality guarantee | LIMITED |
+| Dataset verification planning and execution | PASS | Correct verify call; actual tool returned findings=[] | Tested dataset case, not arbitrary engineering requests | PASS |
+| LLM mapping | PASS: deterministic mapping, strict rejection and review gates | Two corrected120s timeouts; status review | No accepted live MappingPlan within budget | UNSUPPORTED |
+| LLM source restoration | PASS: source-only application, blocked approval and unsupported-action rejection | Timeout then unsafe proposed actions, blocked | Confuses affected records with restorable source fields | UNSUPPORTED |
+| Human escalation | PASS: backend blocked-approval regression | actions=[], requires_engineering_decision=true; unchanged candidate | Safety boundary demonstration, not approval or recommendation endorsement | PASS |
+| Provider failure / malformed or incomplete output | PASS: mocked negative paths | Actual transport failure and128-token truncation rejected | Only these controlled negative cases exercised live | PASS |
+| Public archived assistant / 3D record links | PASS: AppTest and record-link regressions | Not live AI: explicitly precomputed synthetic examples | No fresh native-browser or hosted acceptance in this closure | LIMITED |
+
+### Actual live path and evidence
+
+Local **Ollama0.40.18 / llama3:latest**, model ID prefix365c0bd3c000, CPU, observed context4096.
+Configured json_schema; timeout120s; SDK retries0; output cap512 sent under the explicit compatible
+max_tokens wire option (negative truncation case128). These are SDK settings, not a production SLA.
+
+The core path was request -> extraction -> valid component plan -> actual EngineeringTools retrieval
+-> empty stopping plan -> strict citation synthesis -> complete report. The recorded human-review
+status is required, baseline is unchanged and reasoning_status is validated. Independent test-harness
+verify(records) found zero findings; **the lookup agent itself invoked only component**, not verify.
+The separate dataset test exercised the actual verify tool. The complete report, calls, evidence,
+provenance, model outputs, prompt character counts and timings are in
+docs/learning/evidence/phase5_closure_acceptance.json. All inputs are generated seed42 synthetic data.
+Earlier evidence remains in phase5_live_acceptance.json and phase5_planner_diagnostic.json.
+
+Actual runs:
+- Main corrected live batch: **5 passed, 2 failed in788.17s**.
+  Core case283.879s (recorded workflow283.804s); dataset case70.461s; mapping240.202s;
+  restoration120.081s; design escalation31.938s; unreachable transport2.337s; truncation34.330s.
+- Final unchanged restoration retry: **1 failed in101.81s** overall; JUnit case97.688s,
+  provider95.477s. Typed response was blocked, not accepted as a successful restoration.
+- Quota after correction: dataset one successful plan; mapping two provider attempts; restoration two
+  provider attempts. No more inference after these results. SDK retries stayed zero. Known-failing
+  live tests remain strict; no xfail, deletion or skip was added to manufacture success.
+- The opt-in guard check produced7 skips in0.15s with no inference; this is separate from actual live runs.
+
+### Final local verification and baseline comparison
+
+- Initial full run in this closure: **815 passed in255.72s**,2469 existing mongomock utcnow
+  deprecation warnings. The historical812 run predated three subsequently added test cases.
+- After adding the two observed-restoration replay safety cases: **817 passed in149.60s**,
+  **2469 warnings**, all the same mongomock UTC deprecation category.
+- Focused investigation/mapping/configuration/migration regressions: **136 passed in8.38s**.
+  Initial focused run before the two replay cases:134 passed in7.94s. The historical85 selection was
+  different; do not add these overlapping counts or claim live/MongoDB results from them.
+- Ruff app/dashboard/tests/scripts: passed. Scoped Mypy:49 files passed. pip check: passed.
+- No real MongoDB, hosted login, live Groq, new model or browser acceptance was run in this task.
+- Documentation/reference/hash and Git diff checks are recorded in the final closeout below.
+
+Commands (existing virtual environment, no installation):
+```powershell
+python -m pytest tests/unit -q --tb=short --basetemp=artifacts/phase5-closure-final-unit -p no:cacheprovider --junitxml=artifacts/phase5-closure-final-unit.xml
+python -m pytest tests/unit/test_investigation_llm.py tests/unit/test_investigation_reliability.py tests/unit/test_mapping_workflow.py tests/unit/test_llm_config.py tests/unit/test_migration.py -q --tb=short --basetemp=artifacts/phase5-closure-final-focused -p no:cacheprovider
+python -m pytest tests/live -q --tb=short --basetemp=artifacts/phase5-closure-live-1 -p no:cacheprovider --junitxml=artifacts/phase5-closure-live-1.xml
+python -m pytest tests/live/test_phase5_acceptance.py::test_live_source_restoration_recommendation -q --tb=short --basetemp=artifacts/phase5-closure-live-2 -p no:cacheprovider --junitxml=artifacts/phase5-closure-live-2.xml
+python -m ruff check app dashboard tests scripts
+python -m mypy --explicit-package-bases app dashboard tests/live scripts/diagnose_investigation_planner.py
+python -m pip check
+git diff --check
+```
+Live commands were separately opted in using AUTOPLM_RUN_LIVE_INVESTIGATION=1 and the local configuration
+above; ordinary unit/guard/quality runs did not inherit that opt-in. Temporary output is ignored under
+artifacts/. Only sanitized synthetic evidence is proposed for Git.
+
+### Proposed milestone commit (approval pending)
+
+Title: **feat: complete Phase 5 live agentic investigation verification**
+
+Contents: read-only archived assistant and explicit 3D record links; strict planner contract guidance;
+consistent bounded provider execution and Ollama wire cap; safe diagnostics; genuine live reports and
+negative cases; deterministic replay safety regressions; current/historical acceptance evidence; public
+capability matrix and all five learning documents. Live mapping and restoration are explicitly unsupported.
+
+Exact proposed file inventory (24 files; includes preserved earlier Phase 5 work):
+- app/agents.py
+- app/investigation.py
+- app/resolution.py
+- app/llm_config.py
+- dashboard/engineering_assistant.py
+- dashboard/vehicle_3d_workspace.py
+- scripts/diagnose_investigation_planner.py
+- tests/live/conftest.py
+- tests/live/test_investigation_live.py
+- tests/live/test_phase5_acceptance.py
+- tests/unit/test_engineering_assistant.py
+- tests/unit/test_investigation_llm.py
+- tests/unit/test_investigation_diagnostics.py
+- tests/unit/test_llm_config.py
+- docs/learning/evidence/phase5_planner_diagnostic.json
+- docs/learning/evidence/phase5_live_acceptance.json
+- docs/learning/evidence/phase5_closure_acceptance.json
+- README.md
+- PROJECT_PROGRESS.md
+- docs/learning/PROJECT_LEARNING_GUIDE.md
+- docs/learning/ARCHITECTURE_DEEP_DIVE.md
+- docs/learning/DEVELOPMENT_LOG.md
+- docs/learning/TECHNICAL_DECISIONS.md
+- docs/learning/INTERVIEW_PREPARATION.md
+
+The working-tree source diff was reviewed. All proposed files belong to Phase5; no unrelated changes
+were identified. The index remains empty: this is the **proposed staged inventory**, not a claim that
+anything was staged. After explicit approval, stage only this inventory, review the staged diff again,
+commit/push to existing main, then verify GitHub Actions. No commit, push, deployment, release or tag now.
+.env and Streamlit secrets are ignored; no actual credential contents were read or included. A heuristic
+candidate scan found no private-key, credentialed MongoDB URI or provider-key patterns; this is not a
+comprehensive security audit. Temporary helper files/results remain ignored and historical evidence intact.
+
+Portfolio-ready: **yes as a bounded synthetic engineering investigation demonstration with explicit
+limitations**, not as a production deployment or a fully accepted LLM mapping/restoration platform.
+Phase6: **cannot begin without separate approval**. Hosted reviewer/OIDC/real-database/browser acceptance
+remains outside this closure. No model installation or switching is required to close Phase5; earlier
+optional candidate commands in the learning guide are historical possibilities, not the next release task.
+Next step: review and approve or reject the proposed commit/push. Stop Phase5 tuning for this release.
+
+Learning handover: see the ten-part finalization summary, five safe exercises and grounded interview
+answers in INTERVIEW_PREPARATION.md. Source-grounded study order and actual architecture are updated
+alongside this tracker; development remains AI-assisted and user mastery is not claimed.
+
+Final release-preparation checks passed: all five learning documents, 58 local links, balanced Markdown fences and unchanged original public hashes. git diff --check passed with informational CRLF warnings. Final candidate scan: 24 files, no tested secret-pattern matches; .env, Streamlit secrets and artifacts ignored. Index empty; proposed contents reviewed, no actual staging/commit/push/deployment/Phase 6. Approval is required before executing commit/push. On approval, stage only the proposed inventory, review the staged diff before committing and verify GitHub Actions after pushing.

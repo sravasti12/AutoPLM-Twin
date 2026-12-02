@@ -6,6 +6,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from app.demo_scenarios import load_vehicle_pair
+from dashboard.engineering_assistant import render_engineering_assistant
 from dashboard.playback_workspace import render_playback_controls, render_playback_evidence
 from dashboard.scenario_workspace import (
     apply_recorded_runtime,
@@ -77,6 +78,8 @@ def render_public_vehicle(sample_id: str) -> None:
         st.session_state["public-3d-last-event"] = click
         st.rerun()
     with inspector:
+        if context == "Recorded migration comparison":
+            render_engineering_assistant(sample_id, scene.nodes)
         st.markdown("#### Engineering inspector")
         selected = st.selectbox("3D component", ids, key=key)
         node = next(node for node in scene.nodes if node.id == selected)
