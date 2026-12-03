@@ -1,11 +1,33 @@
 """Hosted OIDC controls. UI identity hints never replace backend authorization."""
 
 import os
+import re
 from urllib.parse import urlsplit
 
+import jwt
 import streamlit as st
 
 from app.oidc_auth import OIDCConfig
+
+
+def _display_unverified_azp(access: str) -> None:
+    """Temporary inspection only; never use this unverified value for authorization."""
+    st.sidebar.caption("UNVERIFIED AZP DIAGNOSTIC")
+    st.sidebar.caption("Inspection only; this is not authentication or authorization.")
+    try:
+        if not isinstance(access, str) or not access or len(access) > 16384:
+            raise ValueError()
+        azp = jwt.decode(access, options={"verify_signature": False}).get("azp")
+    except (jwt.PyJWTError, TypeError, ValueError):
+        st.sidebar.caption("AZP unavailable: access token could not be inspected.")
+        return
+    if azp is None:
+        st.sidebar.caption("AZP claim is missing.")
+    elif isinstance(azp, str) and re.fullmatch(r"[A-Za-z0-9_-]{32}", azp) and azp != access:
+        # Auth0-generated client IDs only: withhold arbitrary text, identities and nested data.
+        st.sidebar.code(azp, language=None)
+    else:
+        st.sidebar.caption("AZP is not a supported Auth0 Client ID value; withheld.")
 
 
 def configured_backend_url() -> str:
@@ -93,6 +115,7 @@ def reviewer_credential(backend: str) -> str:
             return ""
         # Never substitute st.user tokens['id'] or accept profile roles as authorization.
         access = st.user.tokens.get("access", "")
+        _display_unverified_azp(access)
         if not isinstance(access, str) or not access:
             st.sidebar.warning("No API access token is available. Sign out and sign in again.")
             return ""
