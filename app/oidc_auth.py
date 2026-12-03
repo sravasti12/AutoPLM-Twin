@@ -1,6 +1,7 @@
 """Auth0-compatible resource-server validation; never trusts a token's key URLs or roles."""
 
 import json
+import logging
 import os
 import threading
 import time
@@ -13,6 +14,41 @@ import jwt
 from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey
 
 from app.startup_diagnostics import startup_stage
+
+logger = logging.getLogger("autoplm.security")
+
+
+class _TokenRejected(jwt.InvalidTokenError):
+    """Internal, fixed diagnostic code; never contains token or claim values."""
+
+    def __init__(self, reason: str):
+        super().__init__()
+        self.reason = reason
+
+
+def _rejection_reason(error: jwt.PyJWTError) -> str:
+    if isinstance(error, _TokenRejected):
+        return error.reason
+    for category, reason in (
+        (jwt.InvalidSignatureError, "invalid_signature"),
+        (jwt.InvalidIssuerError, "invalid_issuer"),
+        (jwt.InvalidAudienceError, "invalid_audience"),
+        (jwt.ExpiredSignatureError, "expired_token"),
+        (jwt.MissingRequiredClaimError, "missing_required_claim"),
+        (jwt.InvalidIssuedAtError, "invalid_timestamps"),
+        (jwt.ImmatureSignatureError, "invalid_timestamps"),
+        (jwt.InvalidAlgorithmError, "invalid_header"),
+    ):
+        if isinstance(error, category):
+            return reason
+    # Pinned PyJWT uses DecodeError for malformed exp/nbf. Match only its fixed messages;
+    # never emit exception text. Unknown/new library errors retain the generic fallback.
+    if type(error) is jwt.DecodeError and str(error) in {
+        "Expiration Time claim (exp) must be an integer.",
+        "Not Before claim (nbf) must be an integer.",
+    }:
+        return "invalid_timestamps"
+    return "other_claim_validation"
 
 
 class IdentityUnavailable(Exception):
@@ -132,9 +168,24 @@ class OIDCValidator:
                 self._refresh()
 
     def validate(self, token: str) -> dict:
+        try:
+            return self._validate(token)
+        except jwt.PyJWTError as error:
+            logger.warning("security_event=access_token_rejected reason=%s", _rejection_reason(error))
+            raise
+        except IdentityUnavailable:
+            logger.warning(
+                "security_event=access_token_validation_unavailable reason=signing_keys_unavailable"
+            )
+            raise
+
+    def _validate(self, token: str) -> dict:
         if not isinstance(token, str) or len(token) > 16384:
-            raise jwt.InvalidTokenError()
-        header = jwt.get_unverified_header(token)
+            raise _TokenRejected("invalid_header")
+        try:
+            header = jwt.get_unverified_header(token)
+        except jwt.PyJWTError:
+            raise _TokenRejected("invalid_header") from None
         kid = header.get("kid")
         if (
             header.get("alg") != "RS256"
@@ -143,7 +194,7 @@ class OIDCValidator:
             or not 1 <= len(kid) <= 128
             or any(k in header for k in ("jku", "jwk", "x5u", "crit"))
         ):
-            raise jwt.InvalidTokenError()
+            raise _TokenRejected("invalid_header")
         with self.lock:
             now = time.monotonic()
             if kid not in self.keys or now - self.loaded_at >= self.ttl:
@@ -153,7 +204,7 @@ class OIDCValidator:
                     raise IdentityUnavailable()
             key = self.keys.get(kid)
             if key is None:
-                raise jwt.InvalidTokenError()
+                raise _TokenRejected("unknown_signing_key")
         claims = jwt.decode(
             token,
             key,
@@ -163,23 +214,31 @@ class OIDCValidator:
             options={"require": ["iss", "aud", "sub", "iat", "exp", "azp", "scope"]},
             leeway=5,
         )
+        if claims.get("azp") != self.config.client_id:
+            raise _TokenRejected("incorrect_authorized_party")
         if (
-            claims.get("azp") != self.config.client_id
-            or not isinstance(claims.get("sub"), str)
+            not isinstance(claims.get("sub"), str)
             or not 1 <= len(claims["sub"]) <= 120
             or claims["sub"] != claims["sub"].strip()
             or claims["sub"].endswith("@clients")
-            or ("nbf" in claims and type(claims["nbf"]) is not int)
             or claims.get("gty") == "client-credentials"
             or "nonce" in claims
+        ):
+            raise _TokenRejected("other_claim_validation")
+        if (
+            ("nbf" in claims and type(claims["nbf"]) is not int)
             or type(claims["iat"]) is not int
             or type(claims["exp"]) is not int
             or not 0 < claims["exp"] - claims["iat"] <= 3600
-            or not isinstance(claims["scope"], str)
-            or len(claims["scope"]) > 4096
-            or "autoplm:access" not in claims["scope"].split()
         ):
-            raise jwt.InvalidTokenError()
+            raise _TokenRejected("invalid_timestamps")
+        if (
+            not isinstance(claims["scope"], str)
+            or len(claims["scope"]) > 4096
+        ):
+            raise _TokenRejected("other_claim_validation")
+        if "autoplm:access" not in claims["scope"].split():
+            raise _TokenRejected("missing_required_scope")
         return claims
 
 

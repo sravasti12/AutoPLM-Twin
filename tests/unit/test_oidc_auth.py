@@ -179,7 +179,7 @@ def test_unknown_kid_refresh_is_bounded_and_rotation_works(oidc, signing_keys):
     assert len(fetches) == 3
 
 
-def test_expired_jwks_cache_does_not_fail_open(oidc, monkeypatch):
+def test_expired_jwks_cache_does_not_fail_open(oidc, monkeypatch, caplog):
     _, _, validator, mint, _, _ = oidc
     validator.loaded_at = validator.attempted_at = float("-inf")
     monkeypatch.setattr(
@@ -187,6 +187,10 @@ def test_expired_jwks_cache_does_not_fail_open(oidc, monkeypatch):
     )
     with pytest.raises(IdentityUnavailable):
         validator.validate(mint())
+    assert "access_token_validation_unavailable reason=signing_keys_unavailable" in caplog.text
+    caplog.clear()
+    assert oidc[0].get("/review/me", headers=bearer(mint())).status_code == 503
+    assert "access_token_rejected" not in caplog.text
 
 
 @pytest.mark.parametrize("keys", [[], [{"kty": "RSA", "kid": "broken"}], [{"kty": "oct", "kid": "x"}]])
@@ -213,6 +217,109 @@ def test_security_logs_do_not_include_tokens_claims_or_headers(oidc, caplog):
     assert client.get("/jobs", headers=bearer(secret)).status_code == 401
     assert "invalid_access_token" in caplog.text
     assert secret not in caplog.text and "Authorization" not in caplog.text
+
+
+@pytest.mark.parametrize(
+    "mutation,reason",
+    [
+        ({"_kid": "unpublished-key"}, "unknown_signing_key"),
+        ({"_key": 1}, "invalid_signature"),
+        ({"iss": "https://private-wrong-issuer.example/"}, "invalid_issuer"),
+        ({"aud": "private-wrong-audience"}, "invalid_audience"),
+        ({"exp": 1}, "expired_token"),
+        ({"azp": "private-wrong-client"}, "incorrect_authorized_party"),
+        ({"scope": "openid"}, "missing_required_scope"),
+        ({"scope": 1}, "other_claim_validation"),
+        ({"scope": "x" * 4097}, "other_claim_validation"),
+        ({"iat": "not-a-time"}, "invalid_timestamps"),
+        ({"iat": False}, "invalid_timestamps"),
+        ({"iat": int(time.time()) + 7200}, "invalid_timestamps"),
+        ({"exp": "not-a-time"}, "invalid_timestamps"),
+        ({"nbf": "not-a-time"}, "invalid_timestamps"),
+        ({"nbf": "0"}, "invalid_timestamps"),
+        ({"nbf": int(time.time()) + 7200}, "invalid_timestamps"),
+        ({"exp": int(time.time()) + 7200}, "invalid_timestamps"),
+        ({"iat": int(time.time()) - 100, "exp": int(time.time()) + 3501}, "invalid_timestamps"),
+        ({"sub": "private-machine@clients"}, "other_claim_validation"),
+        ({"sub": " private-subject "}, "other_claim_validation"),
+        ({"sub": "s" * 121}, "other_claim_validation"),
+        ({"sub": 123}, "other_claim_validation"),
+        ({"gty": "client-credentials"}, "other_claim_validation"),
+        ({"nonce": "private-id-token-marker"}, "other_claim_validation"),
+    ],
+)
+def test_token_rejection_reason_is_safe_and_http_remains_generic(oidc, caplog, mutation, reason):
+    client, _, _, mint, _, _ = oidc
+    token = mint(**mutation, email="private-email@example.invalid", name="PRIVATE-PERSON")
+    response = client.get("/review/me", headers=bearer(token))
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Invalid reviewer credential"}
+    assert response.headers["WWW-Authenticate"] == "Bearer"
+    records = [r for r in caplog.records if r.name == "autoplm.security"]
+    assert [r.getMessage() for r in records] == [
+        f"security_event=access_token_rejected reason={reason}",
+        "security_event=invalid_access_token",
+    ]
+    assert all(r.exc_info is None and r.stack_info is None for r in records)
+    assert token not in caplog.text and "private-" not in caplog.text and "PRIVATE-PERSON" not in caplog.text
+
+
+@pytest.mark.parametrize("claim", ["iss", "aud", "sub", "iat", "exp", "azp", "scope"])
+def test_missing_required_claim_diagnostic_never_names_or_logs_claim_values(
+    oidc, signing_keys, caplog, claim
+):
+    client, _, _, mint, _, _ = oidc
+    claims = jwt.decode(mint(), options={"verify_signature": False})  # Synthetic fixture token only.
+    del claims[claim]
+    token = jwt.encode(claims, signing_keys[0], algorithm="RS256", headers={"kid": "key-one"})
+    assert client.get("/review/me", headers=bearer(token)).status_code == 401
+    assert "access_token_rejected reason=missing_required_claim" in caplog.text
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {"alg": "HS256"}, {"typ": "private-type"}, {"kid": ""}, {"kid": "x" * 129},
+        {"jku": "https://private.example/"}, {"jwk": {}}, {"x5u": "https://private.example/"},
+        {"crit": []},
+    ],
+)
+def test_disallowed_jwt_header_diagnostic(oidc, signing_keys, caplog, headers):
+    client, _, _, mint, _, fetches = oidc
+    claims = jwt.decode(mint(), options={"verify_signature": False})  # Synthetic fixture token only.
+    key = "synthetic-test-key-at-least-thirty-two-characters" if "alg" in headers else signing_keys[0]
+    algorithm = headers.get("alg", "RS256")
+    token = jwt.encode(claims, key, algorithm=algorithm, headers={"kid": "key-one", **headers})
+    before = len(fetches)
+    assert client.get("/review/me", headers=bearer(token)).status_code == 401
+    assert "access_token_rejected reason=invalid_header" in caplog.text
+    assert len(fetches) == before
+    assert token not in caplog.text and "private" not in caplog.text
+
+
+@pytest.mark.parametrize("token", ["opaque-access-token", "x" * 16385, None, b"not-a-string"])
+def test_malformed_token_diagnostic(oidc, caplog, token):
+    with pytest.raises(jwt.InvalidTokenError):
+        oidc[2].validate(token)
+    assert "access_token_rejected reason=invalid_header" in caplog.text
+
+
+def test_unrecognized_library_claim_failure_diagnostic_does_not_log_exception(oidc, caplog, monkeypatch):
+    token = oidc[3]()
+
+    def fail(*args, **kwargs):
+        raise jwt.InvalidTokenError("PRIVATE-PROVIDER-ERROR")
+
+    monkeypatch.setattr("app.oidc_auth.jwt.decode", fail)
+    with pytest.raises(jwt.InvalidTokenError):
+        oidc[2].validate(token)
+    assert "access_token_rejected reason=other_claim_validation" in caplog.text
+    assert "PRIVATE-PROVIDER-ERROR" not in caplog.text
+
+
+def test_valid_access_token_emits_no_rejection_diagnostics(oidc, caplog):
+    assert oidc[0].get("/review/me", headers=bearer(oidc[3]())).status_code == 200
+    assert "access_token_rejected" not in caplog.text
 
 
 def test_llm_daily_budget_is_shared_and_crashed_locks_do_not_expire(oidc):
