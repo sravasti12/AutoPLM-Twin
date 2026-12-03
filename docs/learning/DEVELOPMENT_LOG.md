@@ -1395,3 +1395,46 @@ answers in INTERVIEW_PREPARATION.md. Source-grounded study order and actual arch
 alongside this tracker; development remains AI-assisted and user mastery is not claimed.
 
 Final release-preparation checks passed: all five learning documents, 58 local links, balanced Markdown fences and unchanged original public hashes. git diff --check passed with informational CRLF warnings. Final candidate scan: 24 files, no tested secret-pattern matches; .env, Streamlit secrets and artifacts ignored. Index empty; proposed contents reviewed, no actual staging/commit/push/deployment/Phase 6. Approval is required before executing commit/push. On approval, stage only the proposed inventory, review the staged diff before committing and verify GitHub Actions after pushing.
+
+### Phase 6: precise timestamp rejection diagnostics — 2026-12-04
+
+The owner reports `invalid_timestamps` as the current hosted failure; the previous authorized-party
+failure is not the subject of this checkpoint. The exact failing timestamp path is still unverified.
+Protected logs now distinguish `expired_token`, `issued_at_in_future`, `not_before_in_future`,
+`invalid_exp_type`, `invalid_iat_type`, `invalid_nbf_type` and `invalid_token_lifetime`.
+Missing/null required timestamps retain `missing_required_claim`. An unfamiliar PyJWT future-time
+exception retains the safe `invalid_timestamps` fallback instead of inventing a field attribution.
+
+Signature verification, trusted keys, RS256, issuer/audience/azp/scope, integer requirements,
+5-second leeway and `0 < exp - iat <= 3600` are unchanged. Pinned PyJWT2.15.1 errors are classified using
+fixed internal message comparisons only; messages, tokens, identities, claims, values and traces are
+never logged. The first failed gate wins: for example, an already-expired boolean exp may be classified
+as expired by PyJWT before the application's strict type check. Generic HTTP401 remains unchanged.
+
+Verification:230 relevant tests passed in34.67s,1675 existing mongomock UTC deprecation warnings.
+This includes22 added frozen-clock/fallback cases and updated expectations for existing diagnostic
+cases; no security test was removed. Ruff passed; scoped Mypy2 security modules passed;
+git diff --check passed. No live provider/database or hosted authentication acceptance was performed.
+
+After an approved Render deployment, sign out/sign in and retry the protected identity/workspace
+request. Inspect only the resulting fixed reason code. Do not export tokens or timestamp values and
+do not change configuration speculatively. Phase6 remains open until hosted reviewer access passes.
+
+Implementation: classified the actual installed PyJWT2.15.1 paths; split existing application timestamp
+checks for attribution only. Files are listed in PROJECT_PROGRESS.md. No dependencies added. The first
+regression run passed230 cases; no timestamp bug was invented or configuration fix attempted. Ruff and
+scoped Mypy passed. This is AI-assisted diagnostic work, not a completed hosted acceptance phase.
+
+Learning summary:
+1. What: precise reason codes for time validation, not a relaxation or token repair.
+2. Why: one broad label could not identify the hosted failure.
+3. Steps: verify signature and required claims, apply PyJWT time checks, then existing strict types and lifetime.
+4. Study: app/oidc_auth.py, app/review_auth.py, tests/unit/test_oidc_auth.py.
+5. Functions: _rejection_reason, OIDCValidator.validate/_validate, frozen-clock parameterized tests.
+6. Flow: API bearer token → trusted verification → time gates → current reviewer grant → authorized operation.
+7. Prerequisites: epoch seconds, integer types, exception classes, clock boundaries and pytest parameterization.
+8. Exercises: draw iat/nbf/exp on a timeline; run one frozen-clock test; explain the exp leeway boundary;
+   add a synthetic malformed timestamp case; trace which of two invalid claims fails first.
+9. Interview: why is lifetime different from expiry? Why are numeric strings still rejected? Why not log values?
+10. Independently explain unchanged acceptance rules and why a new hosted code is needed before naming the cause.
+No completed owner exercises, live success, deployment or Phase7 is claimed.

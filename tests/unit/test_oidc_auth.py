@@ -2,6 +2,7 @@ import asyncio
 import json
 import time
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
@@ -231,15 +232,15 @@ def test_security_logs_do_not_include_tokens_claims_or_headers(oidc, caplog):
         ({"scope": "openid"}, "missing_required_scope"),
         ({"scope": 1}, "other_claim_validation"),
         ({"scope": "x" * 4097}, "other_claim_validation"),
-        ({"iat": "not-a-time"}, "invalid_timestamps"),
-        ({"iat": False}, "invalid_timestamps"),
-        ({"iat": int(time.time()) + 7200}, "invalid_timestamps"),
-        ({"exp": "not-a-time"}, "invalid_timestamps"),
-        ({"nbf": "not-a-time"}, "invalid_timestamps"),
-        ({"nbf": "0"}, "invalid_timestamps"),
-        ({"nbf": int(time.time()) + 7200}, "invalid_timestamps"),
-        ({"exp": int(time.time()) + 7200}, "invalid_timestamps"),
-        ({"iat": int(time.time()) - 100, "exp": int(time.time()) + 3501}, "invalid_timestamps"),
+        ({"iat": "not-a-time"}, "invalid_iat_type"),
+        ({"iat": False}, "invalid_iat_type"),
+        ({"iat": int(time.time()) + 7200}, "issued_at_in_future"),
+        ({"exp": "not-a-time"}, "invalid_exp_type"),
+        ({"nbf": "not-a-time"}, "invalid_nbf_type"),
+        ({"nbf": "0"}, "invalid_nbf_type"),
+        ({"nbf": int(time.time()) + 7200}, "not_before_in_future"),
+        ({"exp": int(time.time()) + 7200}, "invalid_token_lifetime"),
+        ({"iat": int(time.time()) - 100, "exp": int(time.time()) + 3501}, "invalid_token_lifetime"),
         ({"sub": "private-machine@clients"}, "other_claim_validation"),
         ({"sub": " private-subject "}, "other_claim_validation"),
         ({"sub": "s" * 121}, "other_claim_validation"),
@@ -320,6 +321,78 @@ def test_unrecognized_library_claim_failure_diagnostic_does_not_log_exception(oi
 def test_valid_access_token_emits_no_rejection_diagnostics(oidc, caplog):
     assert oidc[0].get("/review/me", headers=bearer(oidc[3]())).status_code == 200
     assert "access_token_rejected" not in caplog.text
+
+
+@pytest.mark.parametrize(
+    "updates,reason",
+    [
+        ({"exp": 99995}, "expired_token"),  # Exactly the existing five-second expiry leeway.
+        ({"iat": 100006}, "issued_at_in_future"),
+        ({"nbf": 100006}, "not_before_in_future"),
+        ({"exp": "bad"}, "invalid_exp_type"),
+        ({"iat": "bad"}, "invalid_iat_type"),
+        ({"nbf": "bad"}, "invalid_nbf_type"),
+        ({"exp": 100300.5}, "invalid_exp_type"),
+        ({"iat": 99900.5}, "invalid_iat_type"),
+        ({"nbf": 0.5}, "invalid_nbf_type"),
+        ({"exp": "100300"}, "invalid_exp_type"),
+        ({"iat": "99900"}, "invalid_iat_type"),
+        ({"nbf": False}, "invalid_nbf_type"),
+        ({"iat": True}, "invalid_iat_type"),
+        ({"iat": 100002, "exp": 100002}, "invalid_token_lifetime"),
+        ({"iat": 100002, "exp": 100001}, "invalid_token_lifetime"),
+        ({"iat": 99900, "exp": 103501}, "invalid_token_lifetime"),
+        ({"exp": True}, "expired_token"),  # First failing gate wins; validation order is preserved.
+    ],
+)
+def test_precise_timestamp_reasons_preserve_generic_401(oidc, monkeypatch, caplog, updates, reason):
+    class FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime.fromtimestamp(100000, tz=timezone.utc)
+
+    monkeypatch.setattr("jwt.api_jwt.datetime", FrozenDatetime)
+    claims = {"iat": 99900, "exp": 100300, **updates}
+    access = oidc[3](**claims)
+    response = oidc[0].get("/review/me", headers=bearer(access))
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Invalid reviewer credential"}
+    records = [r for r in caplog.records if r.name == "autoplm.security"]
+    assert [r.getMessage() for r in records] == [
+        f"security_event=access_token_rejected reason={reason}",
+        "security_event=invalid_access_token",
+    ]
+    assert all(r.exc_info is None and r.stack_info is None for r in records)
+    assert access not in caplog.text
+
+
+@pytest.mark.parametrize(
+    "updates",
+    [{"iat": 100005}, {"nbf": 100005}, {"exp": 99996}, {"exp": 103500}],
+)
+def test_existing_timestamp_leeway_and_lifetime_boundaries_still_accept(oidc, monkeypatch, caplog, updates):
+    class FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime.fromtimestamp(100000, tz=timezone.utc)
+
+    monkeypatch.setattr("jwt.api_jwt.datetime", FrozenDatetime)
+    access = oidc[3](**{"iat": 99900, "exp": 100300, **updates})
+    assert oidc[0].get("/review/me", headers=bearer(access)).status_code == 200
+    assert "access_token_rejected" not in caplog.text
+
+
+def test_unrecognized_future_time_error_uses_safe_fallback(oidc, monkeypatch, caplog):
+    access = oidc[3]()
+
+    def fail(*args, **kwargs):
+        raise jwt.ImmatureSignatureError("PRIVATE-UNRECOGNIZED-TIME-ERROR")
+
+    monkeypatch.setattr("app.oidc_auth.jwt.decode", fail)
+    with pytest.raises(jwt.ImmatureSignatureError):
+        oidc[2].validate(access)
+    assert "access_token_rejected reason=invalid_timestamps" in caplog.text
+    assert "PRIVATE-UNRECOGNIZED" not in caplog.text and access not in caplog.text
 
 
 def test_llm_daily_budget_is_shared_and_crashed_locks_do_not_expire(oidc):

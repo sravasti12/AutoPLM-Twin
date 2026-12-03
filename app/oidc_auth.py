@@ -35,19 +35,23 @@ def _rejection_reason(error: jwt.PyJWTError) -> str:
         (jwt.InvalidAudienceError, "invalid_audience"),
         (jwt.ExpiredSignatureError, "expired_token"),
         (jwt.MissingRequiredClaimError, "missing_required_claim"),
-        (jwt.InvalidIssuedAtError, "invalid_timestamps"),
-        (jwt.ImmatureSignatureError, "invalid_timestamps"),
+        (jwt.InvalidIssuedAtError, "invalid_iat_type"),
         (jwt.InvalidAlgorithmError, "invalid_header"),
     ):
         if isinstance(error, category):
             return reason
+    if isinstance(error, jwt.ImmatureSignatureError):
+        return {
+            "The token is not yet valid (iat)": "issued_at_in_future",
+            "The token is not yet valid (nbf)": "not_before_in_future",
+        }.get(str(error), "invalid_timestamps")
     # Pinned PyJWT uses DecodeError for malformed exp/nbf. Match only its fixed messages;
     # never emit exception text. Unknown/new library errors retain the generic fallback.
-    if type(error) is jwt.DecodeError and str(error) in {
-        "Expiration Time claim (exp) must be an integer.",
-        "Not Before claim (nbf) must be an integer.",
-    }:
-        return "invalid_timestamps"
+    if type(error) is jwt.DecodeError:
+        return {
+            "Expiration Time claim (exp) must be an integer.": "invalid_exp_type",
+            "Not Before claim (nbf) must be an integer.": "invalid_nbf_type",
+        }.get(str(error), "other_claim_validation")
     return "other_claim_validation"
 
 
@@ -225,13 +229,14 @@ class OIDCValidator:
             or "nonce" in claims
         ):
             raise _TokenRejected("other_claim_validation")
-        if (
-            ("nbf" in claims and type(claims["nbf"]) is not int)
-            or type(claims["iat"]) is not int
-            or type(claims["exp"]) is not int
-            or not 0 < claims["exp"] - claims["iat"] <= 3600
-        ):
-            raise _TokenRejected("invalid_timestamps")
+        if "nbf" in claims and type(claims["nbf"]) is not int:
+            raise _TokenRejected("invalid_nbf_type")
+        if type(claims["iat"]) is not int:
+            raise _TokenRejected("invalid_iat_type")
+        if type(claims["exp"]) is not int:
+            raise _TokenRejected("invalid_exp_type")
+        if not 0 < claims["exp"] - claims["iat"] <= 3600:
+            raise _TokenRejected("invalid_token_lifetime")
         if (
             not isinstance(claims["scope"], str)
             or len(claims["scope"]) > 4096

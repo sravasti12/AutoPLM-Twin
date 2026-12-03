@@ -690,3 +690,36 @@ the lookup agent invoked component, while the separate dataset test invoked the 
 All previous results remain historical. No secrets, raw provider headers or hidden reasoning are recorded.
 No commit, push or deployment. Phase6 needs separate approval; the next action is review of the exact
 24-file proposed milestone inventory in PROJECT_PROGRESS.md, not another model installation or tuning run.
+
+### Phase 6: precise timestamp rejection diagnostics — 2026-12-04
+
+The owner reports `invalid_timestamps` as the current hosted failure; the previous authorized-party
+failure is not the subject of this checkpoint. The exact failing timestamp path is still unverified.
+Protected logs now distinguish `expired_token`, `issued_at_in_future`, `not_before_in_future`,
+`invalid_exp_type`, `invalid_iat_type`, `invalid_nbf_type` and `invalid_token_lifetime`.
+Missing/null required timestamps retain `missing_required_claim`. An unfamiliar PyJWT future-time
+exception retains the safe `invalid_timestamps` fallback instead of inventing a field attribution.
+
+Signature verification, trusted keys, RS256, issuer/audience/azp/scope, integer requirements,
+5-second leeway and `0 < exp - iat <= 3600` are unchanged. Pinned PyJWT2.15.1 errors are classified using
+fixed internal message comparisons only; messages, tokens, identities, claims, values and traces are
+never logged. The first failed gate wins: for example, an already-expired boolean exp may be classified
+as expired by PyJWT before the application's strict type check. Generic HTTP401 remains unchanged.
+
+Verification:230 relevant tests passed in34.67s,1675 existing mongomock UTC deprecation warnings.
+This includes22 added frozen-clock/fallback cases and updated expectations for existing diagnostic
+cases; no security test was removed. Ruff passed; scoped Mypy2 security modules passed;
+git diff --check passed. No live provider/database or hosted authentication acceptance was performed.
+
+After an approved Render deployment, sign out/sign in and retry the protected identity/workspace
+request. Inspect only the resulting fixed reason code. Do not export tokens or timestamp values and
+do not change configuration speculatively. Phase6 remains open until hosted reviewer access passes.
+
+app/oidc_auth.py _rejection_reason maps pinned PyJWT InvalidIssuedAtError to invalid_iat_type and
+distinguishes ImmatureSignatureError's fixed iat/nbf variants internally. DecodeError's fixed exp/nbf
+type variants map to their respective codes. OIDCValidator._validate splits the original combined
+timestamp predicate into the same ordered nbf/iat/exp type gates and lifetime gate. No interface,
+JWT decode options, key fetching, caching, API dependency or authorization flow changed.
+tests/unit/test_oidc_auth.py uses synthetic signed tokens and FrozenDatetime to prove exact acceptance
+and rejection boundaries without accessing real users or tokens. Dependency upgrades must recheck
+fixed-message mapping; unfamiliar future-time errors fail closed with a generic timestamp label.
